@@ -161,6 +161,19 @@ document.addEventListener('click', (event) => {
 
     event.preventDefault();
     closeModals();
+
+    const optimisticCard = link.closest('.board-task-card[data-optimistic="1"]');
+    if (optimisticCard?._createPromise) {
+        optimisticCard._createPromise.then((createdTodo) => {
+            if (createdTodo?.id) {
+                const nextUrl = new URL(url.href);
+                nextUrl.searchParams.set('active', String(createdTodo.id));
+                refreshTodoShell(nextUrl.href, { pushState: true }).catch((error) => showToast(error.message));
+            }
+        });
+        return;
+    }
+
     refreshTodoShell(url.href, { pushState: true }).catch((error) => showToast(error.message));
 });
 

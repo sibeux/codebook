@@ -1,9 +1,11 @@
 import { todoLoginPath } from './state.js';
 
 let todoLoadingRequests = 0;
+let todoLoadingShowTimer;
 let todoLoadingHideTimer;
 let todoLoadingProgressTimer;
 let todoLoadingProgress = 0;
+let todoLoadingVisible = false;
 let todoSessionReloading = false;
 let todoConfirmResolver = null;
 let todoConfirmTrigger = null;
@@ -18,16 +20,21 @@ export function setTodoLoading(isLoading) {
     if (isLoading) {
         if (todoLoadingRequests === 0) {
             window.clearTimeout(todoLoadingHideTimer);
+            window.clearTimeout(todoLoadingShowTimer);
             window.clearInterval(todoLoadingProgressTimer);
-            todoLoadingProgress = 0.12;
-            loadingBar.classList.add('visible');
-            loadingBar.style.setProperty('--todo-load-progress', String(todoLoadingProgress));
-            loadingBar.setAttribute('aria-valuenow', '12');
-            todoLoadingProgressTimer = window.setInterval(() => {
-                todoLoadingProgress = Math.min(0.9, todoLoadingProgress + ((1 - todoLoadingProgress) * 0.08));
+
+            todoLoadingShowTimer = window.setTimeout(() => {
+                todoLoadingVisible = true;
+                todoLoadingProgress = 0.16;
+                loadingBar.classList.add('visible');
                 loadingBar.style.setProperty('--todo-load-progress', String(todoLoadingProgress));
-                loadingBar.setAttribute('aria-valuenow', String(Math.round(todoLoadingProgress * 100)));
-            }, 160);
+                loadingBar.setAttribute('aria-valuenow', '16');
+                todoLoadingProgressTimer = window.setInterval(() => {
+                    todoLoadingProgress = Math.min(0.9, todoLoadingProgress + ((1 - todoLoadingProgress) * 0.08));
+                    loadingBar.style.setProperty('--todo-load-progress', String(todoLoadingProgress));
+                    loadingBar.setAttribute('aria-valuenow', String(Math.round(todoLoadingProgress * 100)));
+                }, 160);
+            }, 180);
         }
 
         todoLoadingRequests += 1;
@@ -37,14 +44,23 @@ export function setTodoLoading(isLoading) {
     todoLoadingRequests = Math.max(0, todoLoadingRequests - 1);
 
     if (todoLoadingRequests === 0) {
+        window.clearTimeout(todoLoadingShowTimer);
         window.clearInterval(todoLoadingProgressTimer);
+
+        if (!todoLoadingVisible) {
+            loadingBar.classList.remove('visible');
+            loadingBar.style.setProperty('--todo-load-progress', '0');
+            return;
+        }
+
         todoLoadingProgress = 1;
         loadingBar.style.setProperty('--todo-load-progress', '1');
         loadingBar.setAttribute('aria-valuenow', '100');
         todoLoadingHideTimer = window.setTimeout(() => {
+            todoLoadingVisible = false;
             loadingBar.classList.remove('visible');
             loadingBar.style.setProperty('--todo-load-progress', '0');
-        }, 650);
+        }, 200);
     }
 }
 
@@ -57,18 +73,10 @@ export function waitForTodoLoadingPaint() {
 }
 
 export function initInitialTodoLoading() {
-    const startedAt = performance.now();
-    setTodoLoading(true);
-
-    const finish = () => {
-        const remainingTime = Math.max(0, 300 - (performance.now() - startedAt));
-        window.setTimeout(() => setTodoLoading(false), remainingTime);
-    };
-
-    if (document.readyState === 'complete') {
-        finish();
-    } else {
-        window.addEventListener('load', finish, { once: true });
+    const loadingBar = document.getElementById('todo-loading-bar');
+    if (loadingBar) {
+        loadingBar.classList.remove('visible');
+        loadingBar.style.setProperty('--todo-load-progress', '0');
     }
 
     window.addEventListener('beforeunload', () => {
@@ -157,7 +165,6 @@ export async function todoFetch(url, options) {
 export async function todoRequest(url, options, { showProgress = true } = {}) {
     if (showProgress) {
         setTodoLoading(true);
-        await waitForTodoLoadingPaint();
     }
 
     try {

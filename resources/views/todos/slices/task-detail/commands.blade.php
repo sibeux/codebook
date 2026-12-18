@@ -14,7 +14,7 @@
     <div id="commands-container">
         @php $commands = $activeTodo->items->where('type', 'command'); @endphp
         @forelse($commands as $cmd)
-            <div class="cmd-box">
+            <div class="cmd-box" data-item-id="{{ $cmd->id }}">
                 <code class="cmd-box-code">{{ $cmd->content }}</code>
                 <div class="cmd-box-actions">
                     <button class="cmd-btn" onclick="copyToClipboard('{{ addslashes($cmd->content) }}', this)">Copy</button>

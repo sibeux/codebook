@@ -283,14 +283,54 @@ export function navigateTodo(event, link) {
 }
 
 export function closeTaskModal() {
-    if (!document.querySelector('.todo-shell.card-modal-open')) {
+    const shell = document.querySelector('.todo-shell.card-modal-open');
+    if (!shell) {
         return;
     }
 
-    todoState.todoModalFocusAfterCloseId = todoState.activeTodoId;
+    const previousActiveId = todoState.activeTodoId;
+    const workspace = document.getElementById('task-workspace-container');
+    const backdrop = document.getElementById('task-modal-backdrop');
+
+    todoShellRefreshId += 1;
+    todoWorkspaceSnapshot = null;
+    todoState.activeTodoId = null;
+    shell.dataset.activeTodoId = '';
+    shell.classList.remove('card-modal-open');
+
+    document.querySelectorAll('.board-task-card.active').forEach((card) => {
+        card.classList.remove('active');
+    });
+
+    if (backdrop) {
+        backdrop.hidden = true;
+    }
+
+    if (workspace) {
+        workspace.classList.add('is-empty');
+        workspace.setAttribute('role', 'region');
+        workspace.removeAttribute('aria-modal');
+        workspace.removeAttribute('aria-labelledby');
+        workspace.removeAttribute('tabindex');
+        workspace.removeAttribute('aria-busy');
+        workspace.innerHTML = `
+            <div class="ws-empty-state">
+                <div class="ws-empty-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                </div>
+                <p>No task selected</p>
+                <span>Choose a card from the board.</span>
+            </div>`;
+    }
+
     const url = new URL(window.location.href);
     url.searchParams.delete('active');
-    refreshTodoShell(url.href, { replaceState: true }).catch((error) => showToast(error.message));
+    window.history.replaceState({}, '', url.href);
+
+    if (previousActiveId) {
+        document.querySelector(`#task-card-${previousActiveId} .task-card-link`)?.focus();
+    }
+    todoState.todoModalFocusAfterCloseId = null;
 }
 
 export function closeModals() {

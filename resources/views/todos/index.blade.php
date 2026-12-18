@@ -8,7 +8,7 @@
 
 @section('content')
 {{-- Loading Bar --}}
-<div id="todo-loading-bar" class="todo-loading-bar visible" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8" style="--todo-load-progress:.08"></div>
+<div id="todo-loading-bar" class="todo-loading-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--todo-load-progress:0"></div>
 
 {{-- ===== HEADER ===== --}}
 @include('layouts.header', ['detailOnly' => $detailOnly ?? false])

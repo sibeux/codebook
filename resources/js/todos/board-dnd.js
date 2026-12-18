@@ -201,7 +201,7 @@ async function reorderTodoCard(card, event, todoListId) {
                 project_id: todoState.currentProjectId,
                 status: todoState.currentTodoStatusFilter,
             }),
-        });
+        }, { showProgress: false });
     } catch (error) {
         originalOrder.forEach((taskCard) => cardsContainer.append(taskCard));
         card.classList.remove('reorder-confirmed');

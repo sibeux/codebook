@@ -1,8 +1,158 @@
 import { confirmTodoAction, showToast, todoFetch, todoRequest } from './api.js';
 import { syncTodoColorPicker } from './color-picker.js';
 import { closeTodoListMenus } from './menus.js';
-import { refreshTodoShell } from './shell.js';
+import { closeModals } from './shell.js';
 import { csrfToken, todoRoutes, todoState } from './state.js';
+
+let optimisticListSequence = 0;
+
+function addListOptionToSelects(listId, name) {
+    ['task-list-select'].forEach((id) => {
+        const select = document.getElementById(id);
+        if (!select) {
+            return;
+        }
+        const option = document.createElement('option');
+        option.value = String(listId);
+        option.textContent = name;
+        select.append(option);
+    });
+
+    document.querySelectorAll('.ws-status-select').forEach((select) => {
+        const option = document.createElement('option');
+        option.value = String(listId);
+        option.textContent = name;
+        select.append(option);
+    });
+}
+
+function updateListOptionInSelects(oldId, newId, name) {
+    document.querySelectorAll(`#task-list-select option[value="${oldId}"], .ws-status-select option[value="${oldId}"]`).forEach((option) => {
+        option.value = String(newId);
+        if (name) {
+            option.textContent = name;
+        }
+    });
+}
+
+function removeListOptionFromSelects(listId) {
+    const removed = [];
+    document.querySelectorAll(`#task-list-select option[value="${listId}"], .ws-status-select option[value="${listId}"]`).forEach((option) => {
+        removed.push({ parent: option.parentElement, nextSibling: option.nextElementSibling, option });
+        option.remove();
+    });
+    return removed;
+}
+
+function buildBoardColumnElement({ id, name, color }) {
+    const section = document.createElement('section');
+    section.className = 'board-column';
+    section.dataset.listId = String(id);
+    section.dataset.status = '';
+    section.setAttribute('ondragover', 'allowTodoDrop(event)');
+    section.setAttribute('ondragleave', 'leaveTodoDrop(event)');
+    section.setAttribute('ondrop', `dropTodoCard(event, ${id})`);
+    section.setAttribute('aria-label', `${name} list`);
+
+    const header = document.createElement('header');
+    header.className = 'board-column-header';
+
+    const dot = document.createElement('span');
+    dot.className = 'board-column-dot';
+    dot.style.background = color;
+
+    const title = document.createElement('span');
+    title.className = 'board-column-title';
+    title.id = `todo-list-title-${id}`;
+    title.setAttribute('role', 'button');
+    title.tabIndex = 0;
+    title.setAttribute('aria-label', `Edit ${name} list name`);
+    title.setAttribute('onclick', `editTodoListName(event, ${id})`);
+    title.setAttribute('onkeydown', `editTodoListName(event, ${id})`);
+    title.textContent = name;
+
+    const titleInput = document.createElement('input');
+    titleInput.className = 'board-column-title-input';
+    titleInput.id = `todo-list-title-input-${id}`;
+    titleInput.type = 'text';
+    titleInput.maxLength = 80;
+    titleInput.value = name;
+    titleInput.setAttribute('aria-label', 'New list name');
+    titleInput.style.display = 'none';
+    titleInput.setAttribute('onblur', `saveTodoListName(${id})`);
+    titleInput.setAttribute('onkeydown', 'handleTodoListNameKeydown(event)');
+
+    const count = document.createElement('span');
+    count.className = 'board-column-count';
+    count.textContent = '0';
+
+    const addBtn = document.createElement('button');
+    addBtn.className = 'board-column-add';
+    addBtn.type = 'button';
+    addBtn.setAttribute('onclick', `openNewTaskModal(${id})`);
+    addBtn.setAttribute('aria-label', `Add card to ${name}`);
+    addBtn.textContent = '+';
+
+    const menuWrap = document.createElement('div');
+    menuWrap.className = 'board-column-menu';
+    menuWrap.innerHTML = `
+        <button class="board-list-menu-toggle" type="button" aria-haspopup="menu" aria-expanded="false" onclick="toggleTodoListMenu(event, this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg>
+        </button>
+        <div class="board-list-menu" role="menu" hidden>
+            <button class="board-list-menu-item" type="button" role="menuitem" onclick="deleteTodoList(${id})">Delete list</button>
+        </div>`;
+    menuWrap.querySelector('.board-list-menu-toggle').setAttribute('aria-label', `More options for ${name} list`);
+    menuWrap.querySelector('.board-list-menu').setAttribute('aria-label', `List options for ${name}`);
+
+    header.append(dot, title, titleInput, count, addBtn, menuWrap);
+
+    const cards = document.createElement('div');
+    cards.className = 'board-column-cards';
+    const empty = document.createElement('div');
+    empty.className = 'board-column-empty';
+    empty.textContent = 'Drop a card here';
+    cards.append(empty);
+
+    section.append(header, cards);
+
+    return section;
+}
+
+function hydrateBoardColumnElement(column, list) {
+    if (!column || !list) {
+        return;
+    }
+
+    const id = list.id;
+    column.dataset.listId = String(id);
+    column.setAttribute('ondrop', `dropTodoCard(event, ${id})`);
+
+    const title = column.querySelector('.board-column-title');
+    if (title) {
+        title.id = `todo-list-title-${id}`;
+        title.setAttribute('onclick', `editTodoListName(event, ${id})`);
+        title.setAttribute('onkeydown', `editTodoListName(event, ${id})`);
+        title.textContent = list.name;
+    }
+
+    const input = column.querySelector('.board-column-title-input');
+    if (input) {
+        input.id = `todo-list-title-input-${id}`;
+        input.value = list.name;
+        input.setAttribute('onblur', `saveTodoListName(${id})`);
+    }
+
+    const addBtn = column.querySelector('.board-column-add');
+    if (addBtn) {
+        addBtn.setAttribute('onclick', `openNewTaskModal(${id})`);
+    }
+
+    const deleteBtn = column.querySelector('.board-list-menu-item');
+    if (deleteBtn) {
+        deleteBtn.setAttribute('onclick', `deleteTodoList(${id})`);
+    }
+}
 
 export function openNewListModal() {
     document.getElementById('list-name-input').value = '';
@@ -28,15 +178,36 @@ export async function submitNewList() {
         return;
     }
 
+    closeModals();
+
+    const boardContainer = document.getElementById('task-list-container');
+    optimisticListSequence += 1;
+    const tempId = -(Date.now() + optimisticListSequence);
+    const optimisticColumn = buildBoardColumnElement({ id: tempId, name, color });
+
+    if (boardContainer) {
+        boardContainer.append(optimisticColumn);
+        addListOptionToSelects(tempId, name);
+    }
+
     try {
-        await todoRequest(todoRoutes.listsStore, {
+        const response = await todoRequest(todoRoutes.listsStore, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
             body: JSON.stringify({ name, color, todo_project_id: todoState.currentProjectId }),
-        });
-        await refreshTodoShell();
+        }, { showProgress: false });
+        const payload = await response.json();
+
+        if (optimisticColumn.isConnected && payload?.list) {
+            hydrateBoardColumnElement(optimisticColumn, payload.list);
+            updateListOptionInSelects(tempId, payload.list.id, payload.list.name);
+        }
     } catch (error) {
-        showToast(error.message);
+        if (optimisticColumn.isConnected) {
+            optimisticColumn.remove();
+        }
+        removeListOptionFromSelects(tempId);
+        showToast(error.message || 'List tidak dapat disimpan.');
     }
 }
 
@@ -138,14 +309,42 @@ export async function deleteTodoList(todoListId) {
         return;
     }
 
+    const column = document.querySelector(`.board-column[data-list-id="${todoListId}"]`);
+    const parent = column?.parentElement || null;
+    const nextSibling = column?.nextElementSibling || null;
+    const removedOptions = removeListOptionFromSelects(todoListId);
+
+    if (column) {
+        column.remove();
+    }
+
+    if (todoListId < 0) {
+        return;
+    }
+
     try {
         await todoRequest(`/todos/lists/${todoListId}`, {
             method: 'DELETE',
-            headers: { 'X-CSRF-TOKEN': csrfToken },
-        });
-        await refreshTodoShell();
+            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+        }, { showProgress: false });
     } catch (error) {
-        showToast(error.message);
+        if (column && parent?.isConnected) {
+            if (nextSibling && nextSibling.parentElement === parent) {
+                parent.insertBefore(column, nextSibling);
+            } else {
+                parent.append(column);
+            }
+        }
+        removedOptions.forEach(({ parent: optParent, nextSibling: optNext, option }) => {
+            if (optParent?.isConnected) {
+                if (optNext && optNext.parentElement === optParent) {
+                    optParent.insertBefore(option, optNext);
+                } else {
+                    optParent.append(option);
+                }
+            }
+        });
+        showToast(error.message || 'Daftar tidak dapat dihapus.');
     }
 }
 
