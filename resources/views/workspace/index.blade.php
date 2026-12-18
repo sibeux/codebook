@@ -76,7 +76,7 @@
             </div>
 
             {{-- Root Notes (Notes without a folder) --}}
-            <div class="root-notes-section" id="root-notes-section" style="{{ $rootNotes->count() === 0 ? 'display:none;' : '' }}">
+            <div class="root-notes-section" id="root-notes-section" @style(['display:none' => $rootNotes->count() === 0])>
                 <div class="root-notes-header" style="font-size:11px;color:var(--muted);font-weight:600;padding:8px 6px 4px;text-transform:uppercase;letter-spacing:0.5px;">
                     Catatan Utama
                 </div>
@@ -87,16 +87,16 @@
                            draggable="true"
                            data-note-id="{{ $note->id }}"
                            data-is-pinned="{{ (int) $note->is_pinned }}"
-                           onclick="selectNote({{ $note->id }}, event)">
+                           onclick="selectNote(Number(this.dataset.noteId), event)">
                             <div class="tree-label">
                                 <span class="tree-icon">&#128221;</span>
                                 <span class="note-title-text">{{ $note->title }}</span>
                                 <span class="tree-pinned-indicator" title="Catatan disematkan" aria-label="Catatan disematkan" @if(!$note->is_pinned) hidden @endif>&#128204;</span>
-                                <span class="note-public-icon" id="tree-note-public-{{ $note->id }}" title="Catatan Publik" style="{{ $note->is_public ? 'font-size:10px;margin-left:4px;opacity:0.8;' : 'display:none;font-size:10px;margin-left:4px;opacity:0.8;' }}">&#127760;</span>
+                                <span class="note-public-icon" id="tree-note-public-{{ $note->id }}" title="Catatan Publik" @style(['font-size:10px', 'margin-left:4px', 'opacity:0.8', 'display:none' => !$note->is_public])>&#127760;</span>
                             </div>
                             <div class="item-actions" onclick="event.preventDefault(); event.stopPropagation()">
-                                <button type="button" class="mini-btn pin-toggle-btn {{ $note->is_pinned ? 'is-active' : '' }}" title="{{ $note->is_pinned ? 'Lepas pin catatan' : 'Pin catatan' }}" aria-label="{{ $note->is_pinned ? 'Lepas pin catatan' : 'Pin catatan' }}" aria-pressed="{{ $note->is_pinned ? 'true' : 'false' }}" onclick="toggleNotePinned({{ $note->id }}, event)">&#128204;</button>
-                                <button class="mini-btn danger" title="Hapus Catatan" onclick="deleteNote({{ $note->id }})">&times;</button>
+                                <button type="button" class="mini-btn pin-toggle-btn {{ $note->is_pinned ? 'is-active' : '' }}" title="{{ $note->is_pinned ? 'Lepas pin catatan' : 'Pin catatan' }}" aria-label="{{ $note->is_pinned ? 'Lepas pin catatan' : 'Pin catatan' }}" aria-pressed="{{ $note->is_pinned ? 'true' : 'false' }}" onclick="toggleNotePinned(Number(this.closest('.tree-note').dataset.noteId), event)">&#128204;</button>
+                                <button class="mini-btn danger" title="Hapus Catatan" onclick="deleteNote(Number(this.closest('.tree-note').dataset.noteId))">&times;</button>
                             </div>
                         </a>
                     @endforeach
@@ -121,13 +121,13 @@
         <div class="thread-loading-bar" id="thread-loading-bar"></div>
 
         <div id="thread">
-            <div class="empty-state" id="no-note-state" style="{{ $activeNote ? 'display:none;' : '' }}">
+            <div class="empty-state" id="no-note-state" @style(['display:none' => (bool) $activeNote])>
                 <div class="glyph">&gt;_</div>
                 <p>Pilih catatan di sebelah kiri untuk melihat chat, atau buat catatan baru.</p>
                 <button class="icon-btn btn-primary" onclick="openNewNoteModal()" style="margin:16px auto 0;">&#43; Buat Catatan Baru</button>
             </div>
 
-            <div class="empty-state" id="empty-state" style="{{ ($activeNote && $activeNote->messages->count() === 0) ? 'display:block;' : 'display:none;' }}">
+            <div class="empty-state" id="empty-state" @style(['display:block' => $activeNote && $activeNote->messages->count() === 0, 'display:none' => !($activeNote && $activeNote->messages->count() === 0)])>
                 <div class="glyph">&gt;_</div>
                 <p id="empty-state-text">Belum ada pesan di catatan <strong>"{{ $activeNote ? $activeNote->title : '' }}"</strong>. Tulis markdown di panel kanan, pilih pengirim, lalu kirim untuk melihat hasil render chat bubble.</p>
             </div>
@@ -146,7 +146,7 @@
     </div>
 
     <!-- Right Panel: Composer & Controls (SPA persistent) -->
-    <div id="composer" style="{{ $activeNote ? 'display:flex;' : 'display:none;' }}">
+    <div id="composer" @style(['display:flex' => (bool) $activeNote, 'display:none' => !$activeNote])>
         <div class="panel-block">
             <div class="panel-label">Judul Catatan</div>
             <textarea id="note-title-input" class="note-title-input" rows="1" maxlength="255" placeholder="Nama Catatan..." title="Enter untuk simpan &middot; Esc untuk batal" oninput="onNoteTitleInput(this.value)">{{ $activeNote ? $activeNote->title : '' }}</textarea>
@@ -196,7 +196,17 @@
                     <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
                 </svg>
                 <span>Bagikan</span>
-                <span id="active-note-visibility-badge" style="font-size:10px;padding:1px 6px;border-radius:10px;background:{{ ($activeNote && $activeNote->is_public) ? 'rgba(34,197,94,0.18)' : 'var(--panel-2)' }};color:{{ ($activeNote && $activeNote->is_public) ? '#22c55e' : 'var(--muted)' }};border:1px solid {{ ($activeNote && $activeNote->is_public) ? 'rgba(34,197,94,0.3)' : 'var(--border)' }};">
+                <span id="active-note-visibility-badge" @style([
+                    'font-size:10px',
+                    'padding:1px 6px',
+                    'border-radius:10px',
+                    'background:rgba(34,197,94,0.18)' => $activeNote && $activeNote->is_public,
+                    'background:var(--panel-2)' => !($activeNote && $activeNote->is_public),
+                    'color:#22c55e' => $activeNote && $activeNote->is_public,
+                    'color:var(--muted)' => !($activeNote && $activeNote->is_public),
+                    'border:1px solid rgba(34,197,94,0.3)' => $activeNote && $activeNote->is_public,
+                    'border:1px solid var(--border)' => !($activeNote && $activeNote->is_public),
+                ])>
                     {{ ($activeNote && $activeNote->is_public) ? 'Publik' : 'Pribadi' }}
                 </span>
             </button>
@@ -301,17 +311,13 @@
 @include('workspace.partials.confirm_modal')
 @include('workspace.partials.folder_choice_modal')
 
-@if ($activeNote)
-    <script>
-        window.CURRENT_NOTE = @json($activeNote);
-        window.INITIAL_MESSAGES = @json($activeNote->messages);
-    </script>
-@else
-    <script>
-        window.CURRENT_NOTE = null;
-        window.INITIAL_MESSAGES = [];
-    </script>
-@endif
+@php
+    $workspaceConfig = [
+        'currentNote' => $activeNote,
+        'initialMessages' => $activeNote ? $activeNote->messages : [],
+    ];
+@endphp
+<script id="workspace-config" type="application/json">@json($workspaceConfig)</script>
 
 @vite(['resources/js/workspace/index.js'])
 @endsection

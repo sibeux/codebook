@@ -90,8 +90,30 @@ Object.assign(window, {
     regenerateShareLink,
 });
 
+function readWorkspaceConfig() {
+    const configEl = document.getElementById('workspace-config');
+    if (!configEl) {
+        return {};
+    }
+
+    try {
+        return JSON.parse(configEl.textContent || '{}');
+    } catch {
+        return {};
+    }
+}
+
 function bootWorkspace() {
     initMarkdownLibraries();
+
+    const config = readWorkspaceConfig();
+    if (window.CURRENT_NOTE === undefined) {
+        window.CURRENT_NOTE = config.currentNote ?? null;
+    }
+    if (window.INITIAL_MESSAGES === undefined) {
+        window.INITIAL_MESSAGES = Array.isArray(config.initialMessages) ? config.initialMessages : [];
+    }
+
     workspaceState.messages = window.INITIAL_MESSAGES || [];
 
     if (window.CURRENT_NOTE && window.CURRENT_NOTE.id) {
