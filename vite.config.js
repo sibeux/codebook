@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/css/todos/index.css',
                 'resources/js/todos/index.js',
+                'resources/js/workspace/index.js',
             ],
             refresh: true,
             fonts: [

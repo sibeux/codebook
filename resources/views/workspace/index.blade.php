@@ -313,6 +313,6 @@
     </script>
 @endif
 
-<script src="{{ asset('js/codebook.js') }}?v={{ file_exists(public_path('js/codebook.js')) ? filemtime(public_path('js/codebook.js')) : time() }}"></script>
+@vite(['resources/js/workspace/index.js'])
 @endsection
 
