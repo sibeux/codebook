@@ -192,6 +192,48 @@ export async function deleteItem(itemId) {
     }
 }
 
+export function initCommentEvents() {
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-comment-action]');
+        if (!button) {
+            return;
+        }
+
+        const action = button.dataset.commentAction;
+        if (action === 'post') {
+            postThreadNote(Number(button.dataset.todoId));
+            return;
+        }
+
+        const itemId = Number(button.dataset.itemId);
+        if (!itemId) {
+            return;
+        }
+
+        if (action === 'edit') {
+            editThreadNote(itemId);
+        } else if (action === 'delete') {
+            deleteItem(itemId);
+        } else if (action === 'cancel') {
+            cancelThreadNoteEdit(itemId);
+        } else if (action === 'save') {
+            saveThreadNote(itemId);
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.target.id === 'new-thread-input') {
+            handleNewThreadKeydown(event, Number(event.target.dataset.todoId));
+            return;
+        }
+
+        const editItemId = Number(event.target.dataset?.commentEditInput);
+        if (editItemId) {
+            handleThreadNoteKeydown(event, editItemId);
+        }
+    });
+}
+
 export function copyToClipboard(text, btnElement) {
     navigator.clipboard.writeText(text).then(() => {
         const originalText = btnElement.innerText;
