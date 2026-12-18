@@ -1,3 +1,5 @@
+import { beginBackgroundSync, endBackgroundSync, isMutationMethod } from '../shared/sync-indicator.js';
+
 export function initCodebookFetchGuard() {
     if (window.__codebookFetchWrapped) {
         return;
@@ -5,19 +7,35 @@ export function initCodebookFetchGuard() {
 
     const nativeCodebookFetch = window.fetch.bind(window);
 
-    async function codebookFetch(...args) {
-        const response = await nativeCodebookFetch(...args);
-
-        if (response.redirected) {
-            const destination = new URL(response.url, window.location.href);
-            const loginPath = new URL('/login', window.location.origin).pathname;
-
-            if (destination.origin === window.location.origin && destination.pathname === loginPath) {
-                window.location.replace(destination.href);
-            }
+    async function codebookFetch(input, init) {
+        const trackSync = isMutationMethod(init || (input instanceof Request ? input : null));
+        if (trackSync) {
+            beginBackgroundSync();
         }
 
-        return response;
+        try {
+            const response = await nativeCodebookFetch(input, init);
+
+            if (response.redirected) {
+                const destination = new URL(response.url, window.location.href);
+                const loginPath = new URL('/login', window.location.origin).pathname;
+
+                if (destination.origin === window.location.origin && destination.pathname === loginPath) {
+                    window.location.replace(destination.href);
+                }
+            }
+
+            if (trackSync) {
+                endBackgroundSync(response.ok);
+            }
+
+            return response;
+        } catch (error) {
+            if (trackSync) {
+                endBackgroundSync(false);
+            }
+            throw error;
+        }
     }
 
     window.fetch = codebookFetch;

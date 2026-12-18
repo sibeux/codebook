@@ -1,3 +1,4 @@
+import { beginBackgroundSync, endBackgroundSync, isMutationMethod } from '../shared/sync-indicator.js';
 import { todoLoginPath } from './state.js';
 
 let todoLoadingRequests = 0;
@@ -156,10 +157,25 @@ function handleExpiredTodoSession(response) {
 }
 
 export async function todoFetch(url, options) {
-    const response = await fetch(url, options);
-    handleExpiredTodoSession(response);
+    const trackSync = isMutationMethod(options);
+    if (trackSync) {
+        beginBackgroundSync();
+    }
 
-    return response;
+    try {
+        const response = await fetch(url, options);
+        handleExpiredTodoSession(response);
+        if (trackSync) {
+            endBackgroundSync(response.ok);
+        }
+
+        return response;
+    } catch (error) {
+        if (trackSync) {
+            endBackgroundSync(false);
+        }
+        throw error;
+    }
 }
 
 export async function todoRequest(url, options, { showProgress = true } = {}) {
