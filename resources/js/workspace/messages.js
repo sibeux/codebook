@@ -12,7 +12,8 @@ export async function sendMessage() {
     if (!text.trim()) return;
 
     const targetNote = window.CURRENT_NOTE;
-    const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     workspaceState.optimisticMessageSeq += 1;
     const tempId = -(Date.now() + workspaceState.optimisticMessageSeq);
     const optimisticMsg = {
@@ -21,6 +22,7 @@ export async function sendMessage() {
         sender: workspaceState.currentSender,
         content: text,
         sent_time: timeStr,
+        created_at: now.toISOString(),
     };
 
     workspaceState.messages.push(optimisticMsg);

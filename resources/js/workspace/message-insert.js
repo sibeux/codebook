@@ -159,7 +159,8 @@ export function startInsertMessage(m, row) {
         }
 
         const targetNote = window.CURRENT_NOTE;
-        const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
         workspaceState.optimisticMessageSeq += 1;
         const tempId = -(Date.now() + workspaceState.optimisticMessageSeq);
         const optimisticMsg = {
@@ -168,6 +169,7 @@ export function startInsertMessage(m, row) {
             sender: insertSender,
             content: newContent,
             sent_time: timeStr,
+            created_at: now.toISOString(),
         };
 
         const idx = workspaceState.messages.findIndex((msg) => msg.id === m.id);

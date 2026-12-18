@@ -196,7 +196,9 @@ export function formatUtcToLocalTime(dateStr, fallbackStr) {
     }
     const d = new Date(parsedStr);
     if (Number.isNaN(d.getTime())) return fallbackStr || '';
-    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const datePart = d.toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' });
+    const timePart = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return `${datePart}, ${timePart}`;
 }
 
 export function hydrateOptimisticMessageInDom(tempId, realMessage) {

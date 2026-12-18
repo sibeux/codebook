@@ -243,8 +243,9 @@
 @endsection
 
 @section('scripts')
+<script id="share-messages-data" type="application/json">@json($note->messages)</script>
 <script>
-    const MESSAGES_DATA = @json($note->messages);
+    const MESSAGES_DATA = JSON.parse(document.getElementById('share-messages-data')?.textContent || '[]');
 
     function copyShareLinkDirect() {
         const url = window.location.href;
@@ -495,7 +496,7 @@
             }
             const d = new Date(parsedStr);
             if (isNaN(d.getTime())) return fallbackStr || '';
-            return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            return d.toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         }
 
         // Render messages
