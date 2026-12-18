@@ -4,6 +4,7 @@ import { applyTodoCardSort } from './menus.js';
 import { updateProjectPendingCount } from './projects.js';
 import { clearNewTodoDraft, closeModals, refreshTodoShell } from './shell.js';
 import { csrfToken, getNewTodoDraftStorageKey, todoRoutes, todoState } from './state.js';
+import { insertNewLineAtCursor } from './task-detail.js';
 
 let isSubmittingNewTask = false;
 
@@ -48,26 +49,6 @@ export function restoreNewTodoDraft() {
     document.getElementById('modal-task').style.display = 'flex';
     titleInput.focus();
     showToast('Draft kartu dipulihkan. Periksa lalu simpan kembali.');
-}
-
-function insertNewLineAtCursor(textarea) {
-    const start = textarea.selectionStart ?? textarea.value.length;
-    const end = textarea.selectionEnd ?? textarea.value.length;
-    const maxLength = Number(textarea.getAttribute('maxlength'));
-    const nextLength = textarea.value.length - (end - start) + 1;
-
-    if (maxLength && nextLength > maxLength) {
-        return;
-    }
-
-    if (typeof textarea.setRangeText === 'function') {
-        textarea.setRangeText('\n', start, end, 'end');
-    } else {
-        textarea.value = `${textarea.value.slice(0, start)}\n${textarea.value.slice(end)}`;
-        textarea.selectionStart = textarea.selectionEnd = start + 1;
-    }
-
-    textarea.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 function handleNewTaskTitleKeydown(event) {

@@ -57,6 +57,7 @@
                                     <div class="ws-title-edit-actions">
                                         <button type="button" class="primary-btn" onclick="saveTaskTitle()" style="font-size:11.5px;height:28px;padding:0 12px;">Save</button>
                                         <button type="button" class="icon-btn" onclick="cancelTaskTitleEdit()" style="font-size:11.5px;height:28px;">Cancel</button>
+                                        <span class="ws-desc-edit-hint">Enter to save &bull; Ctrl+Enter for new line</span>
                                     </div>
                                 </div>
                             </div>

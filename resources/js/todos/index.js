@@ -1,7 +1,7 @@
 import { hasPendingConfirm, initInitialTodoLoading, resolveTodoAction, showToast } from './api.js';
 import { allowTodoDrop, dropTodoCard, endTodoDrag, leaveTodoDrop, registerSyncPinnedHook, startTodoDrag } from './board-dnd.js';
 import { handleTodoColorPlaneKeydown, moveTodoColorPick, startTodoColorPick, updateTodoColorHue, updateTodoCustomColor } from './color-picker.js';
-import { cancelThreadNoteEdit, copyToClipboard, deleteItem, editThreadNote, handleThreadNoteKeydown, openNewCommandModal, postThreadNote, saveThreadNote, submitNewCommand } from './items.js';
+import { cancelThreadNoteEdit, copyToClipboard, deleteItem, editThreadNote, handleNewThreadKeydown, handleThreadNoteKeydown, openNewCommandModal, postThreadNote, saveThreadNote, submitNewCommand } from './items.js';
 import { deleteTodoList, editTodoListName, handleTodoListNameKeydown, openNewListModal, saveTodoListName, submitNewList } from './lists.js';
 import { applyTodoCardSort, closeTodoListMenus, closeTodoProjectMenus, closeTodoSortMenu, loadTodoCardSort, setTodoCardSort, toggleTodoListMenu, toggleTodoProjectMenu, toggleTodoSortMenu } from './menus.js';
 import { closeTaskPriorityPopup, initPriorityPopup, openTaskPriorityPopup, selectTaskPriority } from './priority-popup.js';
@@ -64,6 +64,7 @@ Object.assign(window, {
     saveTaskDesc,
     openNewCommandModal,
     submitNewCommand,
+    handleNewThreadKeydown,
     postThreadNote,
     editThreadNote,
     cancelThreadNoteEdit,

@@ -8,9 +8,9 @@
     </div>
 
     <div class="thread-input-wrap">
-        <textarea id="new-thread-input" class="thread-textarea" rows="3" wrap="soft" placeholder="Write a note, debug log, or code snippet..."></textarea>
+        <textarea id="new-thread-input" class="thread-textarea" rows="3" wrap="soft" placeholder="Write a note, debug log, or code snippet..." onkeydown="handleNewThreadKeydown(event, {{ $activeTodo->id }})"></textarea>
         <div class="thread-input-footer">
-            <span class="thread-input-hint">Stored securely &mdash; plain text.</span>
+            <span class="thread-input-hint">Enter to post &bull; Ctrl+Enter for new line</span>
             <button class="primary-btn" onclick="postThreadNote({{ $activeTodo->id }})" style="height:28px;padding:0 12px;font-size:11.5px;">
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                 Post

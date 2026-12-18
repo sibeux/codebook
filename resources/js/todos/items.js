@@ -1,6 +1,9 @@
 import { confirmTodoAction, showToast, todoRequest } from './api.js';
 import { refreshTodoShell } from './shell.js';
 import { csrfToken, todoState } from './state.js';
+import { insertNewLineAtCursor } from './task-detail.js';
+
+let isPostingThreadNote = false;
 
 export function openNewCommandModal(todoId) {
     todoState.activeTodoId = todoId;
@@ -27,13 +30,36 @@ export async function submitNewCommand() {
     }
 }
 
+export function handleNewThreadKeydown(event, todoId) {
+    if (event.key !== 'Enter' || event.isComposing) {
+        return;
+    }
+
+    if (event.ctrlKey || event.metaKey) {
+        event.preventDefault();
+        insertNewLineAtCursor(event.target);
+        return;
+    }
+
+    if (!event.shiftKey && !event.altKey) {
+        event.preventDefault();
+        postThreadNote(todoId);
+    }
+}
+
 export async function postThreadNote(todoId) {
+    if (isPostingThreadNote) {
+        return;
+    }
+
     const input = document.getElementById('new-thread-input');
     const content = input.value.trim();
     if (!content) {
         showToast('Catatan wajib diisi.');
         return;
     }
+
+    isPostingThreadNote = true;
 
     try {
         await todoRequest(`/todos/${todoId}/items`, {
@@ -44,6 +70,8 @@ export async function postThreadNote(todoId) {
         await refreshTodoShell();
     } catch (error) {
         showToast(error.message);
+    } finally {
+        isPostingThreadNote = false;
     }
 }
 
@@ -82,6 +110,22 @@ export function handleThreadNoteKeydown(event, itemId) {
         event.preventDefault();
         event.stopPropagation();
         cancelThreadNoteEdit(itemId);
+        return;
+    }
+
+    if (event.key !== 'Enter' || event.isComposing) {
+        return;
+    }
+
+    if (event.ctrlKey || event.metaKey) {
+        event.preventDefault();
+        insertNewLineAtCursor(event.target);
+        return;
+    }
+
+    if (!event.shiftKey && !event.altKey) {
+        event.preventDefault();
+        saveThreadNote(itemId);
     }
 }
 

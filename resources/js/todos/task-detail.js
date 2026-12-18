@@ -144,15 +144,46 @@ export async function saveTaskTitle() {
     }
 }
 
+export function insertNewLineAtCursor(textarea) {
+    const start = textarea.selectionStart ?? textarea.value.length;
+    const end = textarea.selectionEnd ?? textarea.value.length;
+    const maxLength = Number(textarea.getAttribute('maxlength'));
+    const nextLength = textarea.value.length - (end - start) + 1;
+
+    if (maxLength && nextLength > maxLength) {
+        return;
+    }
+
+    if (typeof textarea.setRangeText === 'function') {
+        textarea.setRangeText('\n', start, end, 'end');
+    } else {
+        textarea.value = `${textarea.value.slice(0, start)}\n${textarea.value.slice(end)}`;
+        textarea.selectionStart = textarea.selectionEnd = start + 1;
+    }
+
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
 export function bindTodoTitleEditor() {
     document.getElementById('ws-task-title-input')?.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-            event.preventDefault();
-            saveTaskTitle();
-        }
-
         if (event.key === 'Escape') {
             cancelTaskTitleEdit();
+            return;
+        }
+
+        if (event.key !== 'Enter' || event.isComposing) {
+            return;
+        }
+
+        if (event.ctrlKey || event.metaKey) {
+            event.preventDefault();
+            insertNewLineAtCursor(event.target);
+            return;
+        }
+
+        if (!event.shiftKey && !event.altKey) {
+            event.preventDefault();
+            saveTaskTitle();
         }
     });
 }
