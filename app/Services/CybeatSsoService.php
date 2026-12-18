@@ -101,6 +101,13 @@ class CybeatSsoService
                 ];
             }
 
+            Log::warning('Cybeat SSO token refresh rejected.', [
+                'http_status' => $response->status(),
+                'sso_status' => is_array($data) ? ($data['status'] ?? null) : null,
+                'message' => is_array($data) ? ($data['message'] ?? null) : null,
+                'error' => is_array($data) ? ($data['error'] ?? null) : null,
+            ]);
+
             return [
                 'success' => false,
                 'retryable' => $response->serverError() || $response->status() === 429,

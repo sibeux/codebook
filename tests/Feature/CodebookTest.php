@@ -7,6 +7,7 @@ use App\Models\Note;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
 class CodebookTest extends TestCase
@@ -109,6 +110,86 @@ class CodebookTest extends TestCase
             && $request->url() === 'https://cybeat.sibeux.my.id/api/auth/refresh'
             && $request->hasHeader('Authorization', 'Bearer current-refresh-token')
             && $request->body() === '');
+    }
+
+    public function test_concurrent_request_with_stale_expired_token_reuses_refreshed_token_pair(): void
+    {
+        Http::fake([
+            'cybeat.sibeux.my.id/api/auth/refresh' => Http::sequence()
+                ->push([
+                    'status' => 'success',
+                    'access_token' => 'new-access-token',
+                    'refresh_token' => 'rotated-refresh-token',
+                ], 200)
+                ->push(['status' => 'error', 'message' => 'Refresh token already revoked'], 401),
+        ]);
+
+        $user = User::create([
+            'email' => 'concurrent@sibeux.my.id',
+            'name' => 'Concurrent User',
+            'password' => bcrypt('password'),
+            'role' => 'user',
+        ]);
+        $payload = rtrim(strtr(base64_encode(json_encode(['exp' => time() - 60])), '+/', '-_'), '=');
+        $expiredToken = 'header.'.$payload.'.signature';
+
+        $firstResponse = $this->actingAs($user)->withSession([
+            'sso_access_token' => $expiredToken,
+            'sso_refresh_token' => 'rotating-refresh-token',
+        ])->get('/');
+
+        $firstResponse->assertOk();
+        $firstResponse->assertSessionHas('sso_access_token', 'new-access-token');
+        $firstResponse->assertSessionHas('sso_refresh_token', 'rotated-refresh-token');
+
+        // Simulate a concurrent request that loaded the same session before the first request saved
+        $secondResponse = $this->actingAs($user)->withSession([
+            'sso_access_token' => $expiredToken,
+            'sso_refresh_token' => 'rotating-refresh-token',
+        ])->get('/');
+
+        $secondResponse->assertOk();
+        $secondResponse->assertSessionHas('sso_access_token', 'new-access-token');
+        $secondResponse->assertSessionHas('sso_refresh_token', 'rotated-refresh-token');
+        $this->assertAuthenticatedAs($user);
+        Http::assertSentCount(1);
+    }
+
+    public function test_rejected_sso_refresh_logs_warning_without_leaking_token(): void
+    {
+        Log::spy();
+
+        Http::fake([
+            'cybeat.sibeux.my.id/api/auth/refresh' => Http::response([
+                'status' => 'error',
+                'error' => 'token_expired',
+                'message' => 'Refresh token expired',
+            ], 401),
+        ]);
+
+        $user = User::create([
+            'email' => 'rejected@sibeux.my.id',
+            'name' => 'Rejected User',
+            'password' => bcrypt('password'),
+            'role' => 'user',
+        ]);
+        $payload = rtrim(strtr(base64_encode(json_encode(['exp' => time() - 60])), '+/', '-_'), '=');
+        $expiredToken = 'header.'.$payload.'.signature';
+
+        $response = $this->actingAs($user)->withSession([
+            'sso_access_token' => $expiredToken,
+            'sso_refresh_token' => 'secret-refresh-token-value',
+        ])->get('/');
+
+        $response->assertRedirect('/login');
+        Log::shouldHaveReceived('warning')->once()->withArgs(function (string $message, array $context): bool {
+            return $message === 'Cybeat SSO token refresh rejected.'
+                && ($context['http_status'] ?? null) === 401
+                && ($context['sso_status'] ?? null) === 'error'
+                && ($context['error'] ?? null) === 'token_expired'
+                && ($context['message'] ?? null) === 'Refresh token expired'
+                && ! str_contains(json_encode($context), 'secret-refresh-token-value');
+        });
     }
 
     public function test_user_can_create_and_delete_message(): void
