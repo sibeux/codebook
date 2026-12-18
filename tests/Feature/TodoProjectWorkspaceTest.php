@@ -221,7 +221,7 @@ class TodoProjectWorkspaceTest extends TestCase
         $viewResponse->assertSee('Feature Development');
         $viewResponse->assertSee('Important project task');
         $viewResponse->assertDontSee('id="project-picker-title"', false);
-        $viewResponse->assertSee("targetUrl.searchParams.set('project_id', String(targetProjectId));", false);
+        $viewResponse->assertSee('id="todo-config"', false);
     }
 
     public function test_user_can_update_task_description_and_see_editor_in_ui(): void
@@ -321,8 +321,9 @@ class TodoProjectWorkspaceTest extends TestCase
         $response->assertOk();
         $response->assertSee('data-workspace-id="'.$workspace->id.'"', false);
         $response->assertSee('class="workspace-spinner"', false);
-        $response->assertSee('.workspace-spinner', false);
-        $response->assertSee('createTodoWorkspacePickerSkeleton()', false);
-        $response->assertSee('todo-workspace-picker-skeleton', false);
+        $response->assertSee('id="todo-config"', false);
+        $this->assertStringContainsString('.workspace-spinner', file_get_contents(resource_path('css/todos/sidebar.css')));
+        $this->assertStringContainsString('createTodoWorkspacePickerSkeleton()', file_get_contents(resource_path('js/todos/shell.js')));
+        $this->assertStringContainsString('todo-workspace-picker-skeleton', file_get_contents(resource_path('js/todos/shell.js')));
     }
 }
