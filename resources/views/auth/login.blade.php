@@ -7,7 +7,10 @@
     <div class="auth-card">
         <div class="auth-header">
             <div class="brand" style="justify-content:center;margin-bottom:8px;">
-                <h1>Codebook</h1>
+                <span class="brand-logo">
+                    <img src="{{ asset('assets/logo.svg') }}" alt="" class="brand-logo-icon" width="24" height="24" aria-hidden="true">
+                    <h1>Codebook</h1>
+                </span>
                 <span>SSO Cybeat</span>
             </div>
             <p>Masuk menggunakan akun Cybeat Anda untuk mengakses catatan.</p>

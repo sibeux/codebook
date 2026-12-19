@@ -151,7 +151,8 @@
 @section('content')
 <header>
     <div class="brand">
-        <a href="{{ route('workspace') }}" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center;gap:8px;">
+        <a href="{{ route('workspace') }}" class="brand-logo">
+            <img src="{{ asset('assets/logo.svg') }}" alt="" class="brand-logo-icon" width="22" height="22" aria-hidden="true">
             <h1>Codebook</h1>
         </a>
         <span>Shared Note</span>

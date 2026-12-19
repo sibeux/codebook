@@ -8,6 +8,7 @@
         </button>
 
         <a href="{{ route('workspace') }}" class="brand-logo" title="Codebook">
+            <img src="{{ asset('assets/logo.svg') }}" alt="" class="brand-logo-icon" width="22" height="22" aria-hidden="true">
             <h1>Codebook</h1>
         </a>
 
