@@ -140,13 +140,15 @@ export function resolveTodoAction(confirmed, restoreFocus = true) {
     }
 }
 
-function handleExpiredTodoSession(response) {
+function handleExpiredTodoSession(response, onExpire) {
     const responsePath = response.url ? new URL(response.url, window.location.href).pathname : '';
     const wasRedirectedToLogin = response.redirected && responsePath === todoLoginPath;
 
     if (![401, 419].includes(response.status) && !wasRedirectedToLogin) {
         return;
     }
+
+    onExpire?.();
 
     if (!todoSessionReloading) {
         todoSessionReloading = true;
@@ -157,14 +159,19 @@ function handleExpiredTodoSession(response) {
 }
 
 export async function todoFetch(url, options) {
-    const trackSync = isMutationMethod(options);
+    let trackSync = isMutationMethod(options);
     if (trackSync) {
         beginBackgroundSync();
     }
 
     try {
         const response = await fetch(url, options);
-        handleExpiredTodoSession(response);
+        handleExpiredTodoSession(response, () => {
+            if (trackSync) {
+                endBackgroundSync(false);
+                trackSync = false;
+            }
+        });
         if (trackSync) {
             endBackgroundSync(response.ok);
         }

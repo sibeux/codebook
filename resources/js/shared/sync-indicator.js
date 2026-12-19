@@ -1,6 +1,25 @@
 let pendingSyncCount = 0;
 let hadSyncError = false;
 let idleResetTimer = null;
+let beforeUnloadBound = false;
+
+function handleBeforeUnload(event) {
+    if (pendingSyncCount <= 0) {
+        return;
+    }
+
+    event.preventDefault();
+    event.returnValue = '';
+}
+
+function ensureBeforeUnloadGuard() {
+    if (beforeUnloadBound || typeof window === 'undefined') {
+        return;
+    }
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    beforeUnloadBound = true;
+}
 
 function getIndicatorElements() {
     const root = document.getElementById('sync-status-indicator');
@@ -20,6 +39,7 @@ export function isMutationMethod(options) {
 }
 
 export function beginBackgroundSync() {
+    ensureBeforeUnloadGuard();
     pendingSyncCount += 1;
     window.clearTimeout(idleResetTimer);
 

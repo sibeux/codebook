@@ -8,7 +8,7 @@ export function initCodebookFetchGuard() {
     const nativeCodebookFetch = window.fetch.bind(window);
 
     async function codebookFetch(input, init) {
-        const trackSync = isMutationMethod(init || (input instanceof Request ? input : null));
+        let trackSync = isMutationMethod(init || (input instanceof Request ? input : null));
         if (trackSync) {
             beginBackgroundSync();
         }
@@ -21,6 +21,10 @@ export function initCodebookFetchGuard() {
                 const loginPath = new URL('/login', window.location.origin).pathname;
 
                 if (destination.origin === window.location.origin && destination.pathname === loginPath) {
+                    if (trackSync) {
+                        endBackgroundSync(false);
+                        trackSync = false;
+                    }
                     window.location.replace(destination.href);
                 }
             }
