@@ -2201,6 +2201,19 @@ body.is-drag-active .root-dropzone {
   flex-direction: column;
   gap: 14px;
 }
+.auth-register-hint {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.auth-register-hint a {
+  color: var(--me);
+  font-weight: 500;
+  text-decoration: none;
+}
+.auth-register-hint a:hover {
+  text-decoration: underline;
+}
 .form-group {
   display: flex;
   flex-direction: column;

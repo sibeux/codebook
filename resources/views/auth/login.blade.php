@@ -62,6 +62,11 @@
             </button>
         </form>
 
+        <div class="auth-register-hint">
+            Belum punya akun Cybeat?
+            <a href="https://cybeat.sibeux.my.id/register" target="_blank" rel="noopener noreferrer">Buat akun di sini</a>
+        </div>
+
         <div style="text-align:center;font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">
             Terautentikasi langsung dengan server Cybeat
         </div>
