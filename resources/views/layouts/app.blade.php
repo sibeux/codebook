@@ -204,7 +204,15 @@
                 });
             });
 
-            window.addEventListener('beforeunload', function() {
+            window.addEventListener('beforeunload', function(event) {
+                if (event.defaultPrevented || (window.__codebookHasPendingSync && window.__codebookHasPendingSync())) {
+                    stopProgress();
+                    document.querySelectorAll('.header-tab.is-navigating').forEach(tab => {
+                        tab.classList.remove('is-navigating');
+                    });
+                    return;
+                }
+
                 if (progressBar && progressBar.classList.contains('visible')) {
                     progressBar.style.setProperty('--page-load-progress', '1');
                 }

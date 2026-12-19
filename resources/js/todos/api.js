@@ -1,4 +1,4 @@
-import { beginBackgroundSync, endBackgroundSync, isMutationMethod } from '../shared/sync-indicator.js';
+import { beginBackgroundSync, endBackgroundSync, hasPendingBackgroundSync, isMutationMethod } from '../shared/sync-indicator.js';
 import { todoLoginPath } from './state.js';
 
 let todoLoadingRequests = 0;
@@ -80,7 +80,11 @@ export function initInitialTodoLoading() {
         loadingBar.style.setProperty('--todo-load-progress', '0');
     }
 
-    window.addEventListener('beforeunload', () => {
+    window.addEventListener('beforeunload', (event) => {
+        if (event.defaultPrevented || hasPendingBackgroundSync()) {
+            return;
+        }
+
         window.clearTimeout(todoLoadingHideTimer);
         todoLoadingRequests = 0;
         setTodoLoading(true);

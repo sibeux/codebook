@@ -17,8 +17,13 @@ function ensureBeforeUnloadGuard() {
         return;
     }
 
+    window.__codebookHasPendingSync = hasPendingBackgroundSync;
     window.addEventListener('beforeunload', handleBeforeUnload);
     beforeUnloadBound = true;
+}
+
+export function hasPendingBackgroundSync() {
+    return pendingSyncCount > 0;
 }
 
 function getIndicatorElements() {
