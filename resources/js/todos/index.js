@@ -10,6 +10,7 @@ import { closeModals, closeTaskModal, navigateTodo, refreshTodoShell, registerAf
 import { todoIndexPath, todoState } from './state.js';
 import { bindTodoDescEditor, bindTodoTitleEditor, cancelTaskDescEdit, cancelTaskTitleEdit, formatThreadEntryTimes, formatTodoTimestampDetails, saveTaskDesc, saveTaskTitle, startTaskDescEdit, startTaskTitleEdit } from './task-detail.js';
 import { deleteActiveTask, initNewTaskTitleInput, openNewTaskModal, restoreNewTodoDraft, submitNewTask, syncTaskPinnedControls, toggleTaskDone, toggleTaskPinned, updateTaskList } from './tasks.js';
+import { closeTagModalIfReturning, closeTaskTagPicker, deleteTodoTag, editTodoTag, openManageTagsModal, quickCreateAndAttachTag, resetTagForm, submitTodoTag, toggleTaskTag, toggleTaskTagPicker } from './tags.js';
 import { deleteTodoWorkspace, openEditWorkspaceModal, openNewWorkspaceModal, submitNewWorkspace, toggleWorkspaceProjects } from './workspaces.js';
 
 // Expose handlers used by inline Blade attributes
@@ -36,6 +37,16 @@ Object.assign(window, {
     deleteTodoProject,
     openNewListModal,
     submitNewList,
+    openManageTagsModal,
+    closeTagModalIfReturning,
+    resetTagForm,
+    editTodoTag,
+    submitTodoTag,
+    deleteTodoTag,
+    toggleTaskTagPicker,
+    closeTaskTagPicker,
+    toggleTaskTag,
+    quickCreateAndAttachTag,
     editTodoListName,
     handleTodoListNameKeydown,
     saveTodoListName,
@@ -108,6 +119,7 @@ document.addEventListener('keydown', (event) => {
         closeModals();
         closeTodoListMenus(true);
         closeTodoProjectMenus(true);
+        closeTaskTagPicker();
         return;
     }
 
@@ -137,6 +149,10 @@ document.addEventListener('click', (event) => {
 
     if (!event.target.closest('.project-actions')) {
         closeTodoProjectMenus();
+    }
+
+    if (!event.target.closest('.ws-tag-picker-wrap')) {
+        closeTaskTagPicker();
     }
 
     if (event.target.classList?.contains('todo-modal-overlay')) {

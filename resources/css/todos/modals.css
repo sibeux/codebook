@@ -140,6 +140,138 @@
 .modal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 
+/* ---- Tag Modal & Task Modal Tag Selector ---- */
+.tag-modal-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.tag-modal-list-wrap {
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.tag-modal-list {
+    display: grid;
+    gap: 6px;
+    max-height: 190px;
+    overflow-y: auto;
+    margin-top: 6px;
+}
+
+.tag-modal-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-2);
+}
+
+.tag-modal-item-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.tag-modal-action-btn {
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tag-modal-action-btn:hover {
+    color: var(--todo-accent);
+    background: var(--todo-accent-soft);
+}
+
+.tag-modal-action-btn.danger:hover {
+    color: #ef4444;
+    background: rgba(239, 68, 68, .1);
+}
+
+.tag-modal-empty {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.task-tags-field-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.task-tag-manage-link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--todo-accent);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.task-tag-manage-link:hover { text-decoration: underline; }
+
+.task-tag-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.task-tag-checkbox-pill {
+    --tag-color: #6366f1;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--panel-2);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color var(--todo-transition), background var(--todo-transition), color var(--todo-transition);
+}
+
+.task-tag-checkbox-pill input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.task-tag-checkbox-pill:has(input:checked) {
+    border-color: color-mix(in srgb, var(--tag-color) 48%, transparent);
+    background: color-mix(in srgb, var(--tag-color) 16%, transparent);
+    color: color-mix(in srgb, var(--tag-color) 85%, var(--text));
+}
+
+.task-tag-checkbox-pill:has(input:focus-visible) {
+    outline: 2px solid var(--todo-accent);
+    outline-offset: 2px;
+}
+
+.task-tag-empty-hint {
+    color: var(--muted);
+    font-size: 11.5px;
+}
+
 /* ---- Primary & Icon Buttons in Todos ---- */
 .primary-btn {
     background: var(--todo-accent);

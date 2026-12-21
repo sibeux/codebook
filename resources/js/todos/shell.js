@@ -198,7 +198,7 @@ export async function refreshTodoShell(url = window.location.href, { pushState =
         todoWorkspaceSnapshot = null;
         todoBoardSnapshot = null;
 
-        ['modal-workspace', 'modal-project', 'modal-list', 'modal-task', 'modal-command', 'todo-toast'].forEach((id) => {
+        ['modal-workspace', 'modal-project', 'modal-list', 'modal-tag', 'modal-task', 'modal-command', 'todo-toast'].forEach((id) => {
             const currentElement = document.getElementById(id);
             const nextElement = nextDocument.getElementById(id);
 
@@ -341,6 +341,10 @@ export function closeModals() {
     document.getElementById('modal-workspace').style.display = 'none';
     document.getElementById('modal-project').style.display = 'none';
     document.getElementById('modal-list').style.display = 'none';
+    const tagModal = document.getElementById('modal-tag');
+    if (tagModal) {
+        tagModal.style.display = 'none';
+    }
     document.getElementById('modal-task').style.display = 'none';
     document.getElementById('modal-command').style.display = 'none';
 }

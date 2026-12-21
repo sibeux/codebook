@@ -30,6 +30,11 @@ class TodoTaskController extends Controller
                     ->where('todo_project_id', $request->input('todo_project_id'))
                     ->whereNull('deleted_at'),
             ],
+            'tag_ids' => ['sometimes', 'array'],
+            'tag_ids.*' => [
+                'integer',
+                Rule::exists('todo_tags', 'id')->where('user_id', $request->user()->user_id),
+            ],
         ]);
 
         $project = TodoProject::where('user_id', $request->user()->user_id)->findOrFail($validated['todo_project_id']);
@@ -53,7 +58,11 @@ class TodoTaskController extends Controller
             'position' => $position,
         ]);
 
-        $todo->load(['project', 'todoList', 'items']);
+        if (! empty($validated['tag_ids'])) {
+            $todo->tags()->sync($validated['tag_ids']);
+        }
+
+        $todo->load(['project', 'todoList', 'tags', 'items']);
 
         return response()->json([
             'success' => true,
@@ -97,6 +106,11 @@ class TodoTaskController extends Controller
                     ->where('todo_project_id', $request->input('todo_project_id', $todo->todo_project_id))
                     ->whereNull('deleted_at'),
             ],
+            'tag_ids' => ['sometimes', 'array'],
+            'tag_ids.*' => [
+                'integer',
+                Rule::exists('todo_tags', 'id')->where('user_id', $request->user()->user_id),
+            ],
         ]);
 
         $nextProjectId = $validated['todo_project_id'] ?? $todo->todo_project_id;
@@ -126,8 +140,16 @@ class TodoTaskController extends Controller
                 ->max('position') + 1;
         }
 
+        $tagIds = array_key_exists('tag_ids', $validated) ? $validated['tag_ids'] : null;
+        unset($validated['tag_ids']);
+
         $todo->update($validated);
-        $todo->load(['project', 'todoList', 'items']);
+
+        if ($tagIds !== null) {
+            $todo->tags()->sync($tagIds);
+        }
+
+        $todo->load(['project', 'todoList', 'tags', 'items']);
 
         return response()->json([
             'success' => true,

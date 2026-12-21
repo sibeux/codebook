@@ -4,6 +4,7 @@ use App\Features\Todos\Board\ShowTodoBoardController;
 use App\Features\Todos\Items\TodoItemController;
 use App\Features\Todos\Lists\TodoListController;
 use App\Features\Todos\Projects\TodoProjectController;
+use App\Features\Todos\Tags\TodoTagController;
 use App\Features\Todos\Tasks\ReorderTodoCardsController;
 use App\Features\Todos\Tasks\TodoTaskController;
 use App\Features\Todos\Workspaces\TodoWorkspaceController;
@@ -60,6 +61,9 @@ Route::middleware(['auth', 'sso.token.active'])->group(function () {
     Route::post('/todos/projects', [TodoProjectController::class, 'store'])->name('todos.projects.store');
     Route::put('/todos/projects/{project}', [TodoProjectController::class, 'update'])->name('todos.projects.update');
     Route::delete('/todos/projects/{project}', [TodoProjectController::class, 'destroy'])->name('todos.projects.destroy');
+    Route::post('/todos/tags', [TodoTagController::class, 'store'])->name('todos.tags.store');
+    Route::put('/todos/tags/{todoTag}', [TodoTagController::class, 'update'])->name('todos.tags.update');
+    Route::delete('/todos/tags/{todoTag}', [TodoTagController::class, 'destroy'])->name('todos.tags.destroy');
     Route::post('/todos', [TodoTaskController::class, 'store'])->name('todos.store');
     Route::put('/todos/cards/reorder', ReorderTodoCardsController::class)->name('todos.cards.reorder');
     Route::get('/todos/{todo}', [TodoTaskController::class, 'show'])->name('todos.show');

@@ -42,6 +42,44 @@
                                     </button>
                                 </div>
 
+                                <div class="ws-task-tags-row" id="ws-task-tags-row" data-todo-id="{{ $activeTodo->id }}">
+                                    <div class="ws-task-tags-list" id="ws-task-tags-list">
+                                        @foreach($activeTodo->tags as $tag)
+                                            <span class="task-tag-pill is-removable" data-tag-id="{{ $tag->id }}" style="--tag-color:{{ $tag->color }};">
+                                                <span class="task-tag-dot" aria-hidden="true"></span>
+                                                <span class="task-tag-label">{{ $tag->name }}</span>
+                                                <button type="button" class="task-tag-remove" onclick="toggleTaskTag({{ $activeTodo->id }}, {{ $tag->id }})" aria-label="Remove tag {{ $tag->name }}">&times;</button>
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                    <div class="ws-tag-picker-wrap">
+                                        <button type="button" class="task-tag-add-btn" id="ws-tag-picker-btn" aria-haspopup="menu" aria-expanded="false" onclick="toggleTaskTagPicker(event)">
+                                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1.2"/></svg>
+                                            <span>+ Tag</span>
+                                        </button>
+                                        <div class="ws-tag-picker-menu" id="ws-tag-picker-menu" role="menu" aria-label="Attach tags" hidden>
+                                            <div class="ws-tag-picker-options" id="ws-tag-picker-options">
+                                                @php $attachedTagIds = $activeTodo->tags->pluck('id')->all(); @endphp
+                                                @forelse($tags as $tag)
+                                                    <button type="button" class="ws-tag-picker-option" role="menuitemcheckbox" data-tag-id="{{ $tag->id }}" aria-checked="{{ in_array($tag->id, $attachedTagIds, true) ? 'true' : 'false' }}" onclick="toggleTaskTag({{ $activeTodo->id }}, {{ $tag->id }})">
+                                                        <span class="task-tag-dot" style="--tag-color:{{ $tag->color }};background:{{ $tag->color }};" aria-hidden="true"></span>
+                                                        <span class="ws-tag-picker-option-label">{{ $tag->name }}</span>
+                                                        <span class="ws-tag-picker-check" aria-hidden="true">&#10003;</span>
+                                                    </button>
+                                                @empty
+                                                    <div class="ws-tag-picker-empty">No tags yet.</div>
+                                                @endforelse
+                                            </div>
+                                            <div class="ws-tag-picker-divider"></div>
+                                            <form class="ws-tag-quick-create" onsubmit="return quickCreateAndAttachTag(event, {{ $activeTodo->id }})">
+                                                <input type="text" id="ws-tag-quick-input" class="ws-tag-quick-input" maxlength="40" placeholder="New tag name..." aria-label="New tag name">
+                                                <button type="submit" class="ws-tag-quick-submit">Add</button>
+                                            </form>
+                                            <button type="button" class="ws-tag-manage-btn" onclick="closeTaskTagPicker(); openManageTagsModal();">Manage tags...</button>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 {{-- Title display --}}
                                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
                                     <h2 class="ws-task-title" id="ws-task-title">{{ $activeTodo->title }}</h2>

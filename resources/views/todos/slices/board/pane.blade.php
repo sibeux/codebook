@@ -24,6 +24,10 @@
                     <button class="board-sort-option" type="button" role="menuitemradio" data-sort="title_asc" aria-checked="false" onclick="setTodoCardSort(event, 'title_asc')">Title (A to Z)</button>
                 </div>
             </div>
+            <button class="board-sort-button" id="todo-tags-button" type="button" onclick="openManageTagsModal()" title="Create or manage tags">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1.2"/></svg>
+                <span>Tags</span>
+            </button>
             <button class="primary-btn" onclick="openNewListModal()" style="height:30px;padding:0 11px;font-size:11.5px;">
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 Add list

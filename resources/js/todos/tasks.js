@@ -6,6 +6,7 @@ import { updateProjectPendingCount } from './projects.js';
 import { clearNewTodoDraft, closeModals, closeTaskModal, refreshTodoShell } from './shell.js';
 import { csrfToken, getNewTodoDraftStorageKey, todoRoutes, todoState } from './state.js';
 import { insertNewLineAtCursor } from './task-detail.js';
+import { createTagPillElement, getTagById } from './tags.js';
 
 let optimisticTaskSequence = 0;
 
@@ -40,7 +41,7 @@ function getCurrentProjectMeta(projectId) {
     return name ? { name, color } : null;
 }
 
-function buildOptimisticTaskCard({ tempId, title, projectId, listId, priority, status, projectMeta }) {
+function buildOptimisticTaskCard({ tempId, title, projectId, listId, priority, status, projectMeta, tagIds = [] }) {
     const nowSeconds = Math.floor(Date.now() / 1000);
     const article = document.createElement('article');
     article.className = `task-card board-task-card${status === 'done' ? ' done' : ''}`;
@@ -53,6 +54,7 @@ function buildOptimisticTaskCard({ tempId, title, projectId, listId, priority, s
     article.dataset.persistedStatus = status;
     article.dataset.priority = priority;
     article.dataset.persistedPriority = priority;
+    article.dataset.tagIds = tagIds.join(',');
     article.dataset.isPinned = '0';
     article.dataset.persistedIsPinned = '0';
     article.dataset.createdAt = String(nowSeconds);
@@ -120,6 +122,18 @@ function buildOptimisticTaskCard({ tempId, title, projectId, listId, priority, s
     meta.append(priorityBadge);
 
     cardBody.append(link, meta);
+
+    const tagsContainer = document.createElement('div');
+    tagsContainer.className = 'task-card-tags';
+    tagsContainer.dataset.todoId = String(tempId);
+    const resolvedTags = tagIds.map(getTagById).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
+    if (resolvedTags.length > 0) {
+        resolvedTags.forEach((tag) => tagsContainer.append(createTagPillElement(tag)));
+    } else {
+        tagsContainer.hidden = true;
+    }
+    cardBody.append(tagsContainer);
+
     article.append(checkboxWrap, cardBody);
 
     return article;
@@ -295,6 +309,7 @@ export async function submitNewTask() {
     const priority = document.getElementById('task-priority-select').value;
     const selectedListId = document.getElementById('task-list-select').value;
     const todo_list_id = selectedListId ? Number(selectedListId) : null;
+    const tag_ids = [...document.querySelectorAll('#task-modal-tags input[type="checkbox"]:checked')].map((el) => Number(el.value));
 
     if (!title) {
         titleInput.classList.add('is-invalid');
@@ -313,7 +328,7 @@ export async function submitNewTask() {
     titleInput.classList.remove('is-invalid');
     titleInput.removeAttribute('aria-invalid');
 
-    const newTodoDraft = { title, description, todo_project_id, priority, todo_list_id };
+    const newTodoDraft = { title, description, todo_project_id, priority, todo_list_id, tag_ids };
     saveNewTodoDraft(newTodoDraft);
 
     const targetColumn = document.querySelector(`.board-column[data-list-id="${todo_list_id}"]`);
@@ -324,6 +339,9 @@ export async function submitNewTask() {
     closeModals();
     titleInput.value = '';
     descInput.value = '';
+    document.querySelectorAll('#task-modal-tags input[type="checkbox"]:checked').forEach((el) => {
+        el.checked = false;
+    });
 
     let optimisticCard = null;
     if (targetColumn && cardsContainer) {
@@ -337,6 +355,7 @@ export async function submitNewTask() {
             priority,
             status: initialStatus,
             projectMeta: getCurrentProjectMeta(todo_project_id),
+            tagIds: tag_ids,
         });
 
         cardsContainer.querySelector('.board-column-empty')?.remove();

@@ -39,6 +39,23 @@
                 </select>
             </div>
         </div>
+        <div class="form-group">
+            <div class="task-tags-field-header">
+                <span class="form-label" style="margin-bottom:0;">Tags</span>
+                <button type="button" class="task-tag-manage-link" onclick="openManageTagsModal(true)">+ Create tag</button>
+            </div>
+            <div class="task-tag-selector" id="task-modal-tags">
+                @forelse($tags as $tag)
+                    <label class="task-tag-checkbox-pill" data-tag-id="{{ $tag->id }}" style="--tag-color:{{ $tag->color }};">
+                        <input type="checkbox" name="task_tag_ids[]" value="{{ $tag->id }}">
+                        <span class="task-tag-dot" aria-hidden="true"></span>
+                        <span class="task-tag-label">{{ $tag->name }}</span>
+                    </label>
+                @empty
+                    <span class="task-tag-empty-hint" id="task-modal-tags-empty">No tags yet.</span>
+                @endforelse
+            </div>
+        </div>
         <div class="modal-footer">
             <button class="icon-btn" onclick="closeModals()">Cancel</button>
             <button class="primary-btn" onclick="submitNewTask()">Save Task</button>

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Todo extends Model
@@ -47,5 +48,11 @@ class Todo extends Model
     public function items(): HasMany
     {
         return $this->hasMany(TodoItem::class)->latest();
+    }
+
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(TodoTag::class, 'todo_todo_tag', 'todo_id', 'todo_tag_id')
+            ->orderBy('name');
     }
 }

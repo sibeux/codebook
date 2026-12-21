@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Todo;
 use App\Models\TodoList;
 use App\Models\TodoProject;
+use App\Models\TodoTag;
 use App\Models\TodoWorkspace;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -69,8 +70,12 @@ class ShowTodoBoardController extends Controller
                 ->get();
         }
 
+        $tags = TodoTag::where('user_id', $user->user_id)
+            ->orderBy('name')
+            ->get();
+
         $query = Todo::where('user_id', $user->user_id)
-            ->with(['project', 'todoList', 'items' => function ($q): void {
+            ->with(['project', 'todoList', 'tags', 'items' => function ($q): void {
                 $q->latest();
             }]);
 
@@ -102,6 +107,7 @@ class ShowTodoBoardController extends Controller
             'currentWorkspaceId' => $currentWorkspace->id,
             'projects' => $projects,
             'todoLists' => $todoLists,
+            'tags' => $tags,
             'todos' => $todos,
             'activeTodo' => $activeTodo,
             'currentProjectId' => $currentProject?->id,

@@ -22,6 +22,7 @@ export const todoRoutes = {
     workspacesStore: routes.workspacesStore || '/todos/workspaces',
     projectsStore: routes.projectsStore || '/todos/projects',
     listsStore: routes.listsStore || '/todos/lists',
+    tagsStore: routes.tagsStore || '/todos/tags',
     todosStore: routes.todosStore || '/todos',
     cardsReorder: routes.cardsReorder || '/todos/cards/reorder',
 };
@@ -36,6 +37,7 @@ export const todoState = {
     userId: String(initialConfig.userId ?? ''),
     currentTodoStatusFilter: initialConfig.currentTodoStatusFilter ?? null,
     todoSystemListIds: initialConfig.todoSystemListIds || {},
+    tags: Array.isArray(initialConfig.tags) ? initialConfig.tags : [],
     todoCardSort: 'manual',
     todoModalFocusAfterCloseId: null,
 };
@@ -57,6 +59,10 @@ export function syncTodoStateFromDocument(nextDocument, nextShell) {
 
     if (nextConfig.todoSystemListIds) {
         todoState.todoSystemListIds = nextConfig.todoSystemListIds;
+    }
+
+    if (Array.isArray(nextConfig.tags)) {
+        todoState.tags = nextConfig.tags;
     }
 
     if (Object.prototype.hasOwnProperty.call(nextConfig, 'currentTodoStatusFilter')) {

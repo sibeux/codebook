@@ -34,6 +34,7 @@
 @include('todos.slices.modals.workspace-modal')
 @include('todos.slices.modals.project-modal')
 @include('todos.slices.modals.list-modal')
+@include('todos.slices.modals.tag-modal')
 @include('todos.slices.modals.task-modal')
 @include('todos.slices.modals.command-modal')
 @include('todos.slices.modals.confirm-modal')
@@ -49,12 +50,18 @@
         'userId' => (string) auth()->user()->user_id,
         'currentTodoStatusFilter' => request()->filled('status') ? request('status') : null,
         'todoSystemListIds' => $todoLists->whereNotNull('system_status')->pluck('id', 'system_status'),
+        'tags' => $tags->map(fn ($tag) => [
+            'id' => $tag->id,
+            'name' => $tag->name,
+            'color' => $tag->color,
+        ])->values(),
         'routes' => [
             'index' => route('todos.index'),
             'login' => route('login'),
             'workspacesStore' => route('todos.workspaces.store'),
             'projectsStore' => route('todos.projects.store'),
             'listsStore' => route('todos.lists.store'),
+            'tagsStore' => route('todos.tags.store'),
             'todosStore' => route('todos.store'),
             'cardsReorder' => route('todos.cards.reorder'),
         ],
