@@ -3,13 +3,170 @@ import { updateTodoListDeleteState } from './lists.js';
 import { csrfToken, todoRoutes, todoState } from './state.js';
 import { updateTodoModifiedTimestamp } from './task-detail.js';
 
+const TODO_LIST_MIME = 'application/x-todo-list-id';
 let syncPinnedHook = null;
+let draggedListId = null;
 
 export function registerSyncPinnedHook(callback) {
     syncPinnedHook = callback;
 }
 
+function isTodoListDrag(event) {
+    if (draggedListId !== null) {
+        return true;
+    }
+
+    return Array.from(event.dataTransfer?.types || []).includes(TODO_LIST_MIME);
+}
+
+export function startTodoListDrag(event, listId) {
+    if (listId < 0 || event.target.closest('button, input, .board-list-menu')) {
+        event.preventDefault();
+        return;
+    }
+
+    event.stopPropagation();
+    draggedListId = Number(listId);
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData(TODO_LIST_MIME, String(listId));
+    event.currentTarget.closest('.board-column')?.classList.add('list-dragging');
+}
+
+export function endTodoListDrag(event) {
+    draggedListId = null;
+    event.currentTarget.closest('.board-column')?.classList.remove('list-dragging');
+    document.querySelectorAll('.todo-list-drop-placeholder').forEach((placeholder) => placeholder.remove());
+}
+
+function updateTodoListDropPlaceholder(event, boardContainer, draggedColumn) {
+    let placeholder = boardContainer.querySelector('.todo-list-drop-placeholder');
+
+    if (!placeholder) {
+        placeholder = document.createElement('div');
+        placeholder.className = 'todo-list-drop-placeholder';
+        placeholder.setAttribute('aria-hidden', 'true');
+    }
+
+    const candidateColumns = Array.from(boardContainer.querySelectorAll('.board-column'))
+        .filter((column) => column !== draggedColumn);
+    const targetColumn = candidateColumns.find((column) => {
+        const bounds = column.getBoundingClientRect();
+        return event.clientX < bounds.left + (bounds.width / 2);
+    });
+    const containerBounds = boardContainer.getBoundingClientRect();
+    const targetLeft = targetColumn
+        ? targetColumn.getBoundingClientRect().left - containerBounds.left + boardContainer.scrollLeft - 8
+        : candidateColumns.length > 0
+            ? candidateColumns[candidateColumns.length - 1].getBoundingClientRect().right - containerBounds.left + boardContainer.scrollLeft + 5
+            : 20;
+
+    placeholder.dataset.beforeListId = targetColumn?.dataset.listId || '';
+    placeholder.style.left = `${Math.max(4, targetLeft)}px`;
+
+    if (placeholder.parentElement !== boardContainer) {
+        boardContainer.append(placeholder);
+    }
+}
+
+export function allowTodoListDrop(event) {
+    if (!isTodoListDrag(event)) {
+        return;
+    }
+
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+
+    const boardContainer = event.currentTarget;
+    const draggedColumn = boardContainer.querySelector(`.board-column[data-list-id="${draggedListId}"]`);
+
+    if (!draggedColumn) {
+        return;
+    }
+
+    updateTodoListDropPlaceholder(event, boardContainer, draggedColumn);
+}
+
+export function leaveTodoListDrop(event) {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+        document.querySelectorAll('.todo-list-drop-placeholder').forEach((placeholder) => placeholder.remove());
+    }
+}
+
+export async function dropTodoList(event) {
+    if (!isTodoListDrag(event)) {
+        return;
+    }
+
+    event.preventDefault();
+    const boardContainer = event.currentTarget;
+    const listId = draggedListId ?? Number(event.dataTransfer.getData(TODO_LIST_MIME));
+    const draggedColumn = boardContainer.querySelector(`.board-column[data-list-id="${listId}"]`);
+    const placeholder = boardContainer.querySelector('.todo-list-drop-placeholder');
+
+    draggedListId = null;
+    if (!listId || !draggedColumn) {
+        placeholder?.remove();
+        return;
+    }
+
+    const originalOrder = Array.from(boardContainer.querySelectorAll('.board-column'));
+
+    if (placeholder) {
+        const beforeListId = Number(placeholder.dataset.beforeListId);
+        const beforeColumn = beforeListId
+            ? boardContainer.querySelector(`.board-column[data-list-id="${beforeListId}"]`)
+            : null;
+        boardContainer.insertBefore(draggedColumn, beforeColumn);
+        placeholder.remove();
+    } else {
+        const targetColumn = event.target.closest('.board-column');
+        if (targetColumn && targetColumn !== draggedColumn) {
+            const bounds = targetColumn.getBoundingClientRect();
+            const insertBefore = event.clientX < bounds.left + (bounds.width / 2);
+            boardContainer.insertBefore(draggedColumn, insertBefore ? targetColumn : targetColumn.nextElementSibling);
+        }
+    }
+
+    draggedColumn.classList.remove('list-dragging');
+
+    const listIds = Array.from(boardContainer.querySelectorAll('.board-column'))
+        .map((column) => Number(column.dataset.listId));
+
+    if (listIds.some((id) => id <= 0)) {
+        originalOrder.forEach((column) => boardContainer.append(column));
+        return;
+    }
+
+    if (listIds.every((id, index) => id === Number(originalOrder[index]?.dataset.listId))) {
+        return;
+    }
+
+    draggedColumn.classList.remove('list-reorder-confirmed');
+    void draggedColumn.offsetWidth;
+    draggedColumn.classList.add('list-reorder-confirmed');
+
+    try {
+        await todoRequest(todoRoutes.listsReorder, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+            },
+            body: JSON.stringify({
+                project_id: todoState.currentProjectId,
+                list_ids: listIds,
+            }),
+        }, { showProgress: false });
+    } catch (error) {
+        originalOrder.forEach((column) => boardContainer.append(column));
+        draggedColumn.classList.remove('list-reorder-confirmed');
+        showToast(error.message || 'Urutan list tidak dapat disimpan.');
+    }
+}
+
 export function startTodoDrag(event, todoId) {
+    event.stopPropagation();
     event.dataTransfer.effectAllowed = 'move';
     event.dataTransfer.setData('text/plain', String(todoId));
     event.currentTarget.classList.add('dragging');
@@ -53,6 +210,10 @@ function updateTodoDropPlaceholder(event, column, draggedCard) {
 }
 
 export function allowTodoDrop(event) {
+    if (isTodoListDrag(event)) {
+        return;
+    }
+
     event.preventDefault();
     event.dataTransfer.dropEffect = 'move';
 
@@ -230,6 +391,10 @@ async function moveTodoCard(card, todoListId) {
 }
 
 export async function dropTodoCard(event, todoListId) {
+    if (isTodoListDrag(event)) {
+        return;
+    }
+
     event.preventDefault();
     const column = event.currentTarget;
     column.classList.remove('drag-over');

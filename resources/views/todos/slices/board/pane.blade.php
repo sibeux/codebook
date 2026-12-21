@@ -35,11 +35,11 @@
         </div>
     </div>
 
-    <div class="board-scroll" id="task-list-container">
+    <div class="board-scroll" id="task-list-container" ondragover="allowTodoListDrop(event)" ondragleave="leaveTodoListDrop(event)" ondrop="dropTodoList(event)">
         @foreach($todoLists as $column)
             @php $columnTodos = $todos->where('todo_list_id', $column->id); @endphp
             <section class="board-column" data-list-id="{{ $column->id }}" data-status="{{ $column->system_status ?? '' }}" ondragover="allowTodoDrop(event)" ondragleave="leaveTodoDrop(event)" ondrop="dropTodoCard(event, {{ $column->id }})" aria-label="{{ $column->name }} list">
-                <header class="board-column-header">
+                <header class="board-column-header" draggable="true" ondragstart="startTodoListDrag(event, {{ $column->id }})" ondragend="endTodoListDrag(event)" title="Drag to reorder list">
                     <span class="board-column-dot" style="background:{{ $column->color }};"></span>
                     <span class="board-column-title" id="todo-list-title-{{ $column->id }}" role="button" tabindex="0" aria-label="Edit {{ $column->name }} list name" onclick="editTodoListName(event, {{ $column->id }})" onkeydown="editTodoListName(event, {{ $column->id }})">{{ $column->name }}</span>
                     <input class="board-column-title-input" id="todo-list-title-input-{{ $column->id }}" type="text" maxlength="80" value="{{ $column->name }}" aria-label="New list name" style="display:none;" onblur="saveTodoListName({{ $column->id }})" onkeydown="handleTodoListNameKeydown(event)">

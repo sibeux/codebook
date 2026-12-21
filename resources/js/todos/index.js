@@ -1,5 +1,5 @@
 import { hasPendingConfirm, initInitialTodoLoading, resolveTodoAction, showToast } from './api.js';
-import { allowTodoDrop, dropTodoCard, endTodoDrag, leaveTodoDrop, registerSyncPinnedHook, startTodoDrag } from './board-dnd.js';
+import { allowTodoDrop, allowTodoListDrop, dropTodoCard, dropTodoList, endTodoDrag, endTodoListDrag, leaveTodoDrop, leaveTodoListDrop, registerSyncPinnedHook, startTodoDrag, startTodoListDrag } from './board-dnd.js';
 import { handleTodoColorPlaneKeydown, moveTodoColorPick, startTodoColorPick, updateTodoColorHue, updateTodoCustomColor } from './color-picker.js';
 import { cancelThreadNoteEdit, copyToClipboard, deleteItem, editThreadNote, handleNewThreadKeydown, handleThreadNoteKeydown, initCommentEvents, openNewCommandModal, postThreadNote, saveThreadNote, submitNewCommand } from './items.js';
 import { deleteTodoList, editTodoListName, handleTodoListNameKeydown, openNewListModal, saveTodoListName, submitNewList } from './lists.js';
@@ -67,6 +67,11 @@ Object.assign(window, {
     allowTodoDrop,
     leaveTodoDrop,
     dropTodoCard,
+    startTodoListDrag,
+    endTodoListDrag,
+    allowTodoListDrop,
+    leaveTodoListDrop,
+    dropTodoList,
     startTaskTitleEdit,
     cancelTaskTitleEdit,
     saveTaskTitle,

@@ -61,6 +61,7 @@
             'workspacesStore' => route('todos.workspaces.store'),
             'projectsStore' => route('todos.projects.store'),
             'listsStore' => route('todos.lists.store'),
+            'listsReorder' => route('todos.lists.reorder'),
             'tagsStore' => route('todos.tags.store'),
             'todosStore' => route('todos.store'),
             'cardsReorder' => route('todos.cards.reorder'),

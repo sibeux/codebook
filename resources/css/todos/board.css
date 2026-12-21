@@ -13,6 +13,7 @@
 .board-sort-option:hover, .board-sort-option[aria-checked="true"] { color: var(--todo-accent); background: var(--todo-accent-soft); }
 .todo-shell.todo-sort-active .board-task-card { cursor: default; }
 .board-scroll {
+    position: relative;
     flex: 1;
     min-height: 0;
     display: flex;
@@ -34,6 +35,24 @@
     transition: border-color var(--todo-transition), background var(--todo-transition);
 }
 .board-column.drag-over { border-color: var(--todo-accent); background: var(--todo-accent-soft); }
+.board-column.list-dragging { opacity: .42; border-style: dashed; }
+.board-column.list-reorder-confirmed { animation: todo-list-reorder-confirmed 260ms ease-out; }
+@keyframes todo-list-reorder-confirmed {
+    0% { border-color: var(--todo-accent); box-shadow: 0 0 0 2px var(--todo-accent-soft); }
+    100% { border-color: var(--border); box-shadow: none; }
+}
+.todo-list-drop-placeholder {
+    position: absolute;
+    top: 18px;
+    bottom: 24px;
+    z-index: 10;
+    width: 3px;
+    border-radius: 999px;
+    background: var(--todo-accent);
+    box-shadow: 0 0 0 3px var(--todo-accent-soft);
+    pointer-events: none;
+    transition: left 70ms ease-out;
+}
 .board-column-header {
     display: flex;
     align-items: center;
@@ -44,7 +63,9 @@
     border-bottom: 1px solid var(--border);
     box-shadow: none;
     position: static;
+    cursor: grab;
 }
+.board-column-header:active { cursor: grabbing; }
 .board-column-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
 .board-column-title { font-size: 11.5px; font-weight: 700; color: var(--text); flex: 1; }
 .board-column-title[role="button"] { cursor: text; }

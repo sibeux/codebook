@@ -22,6 +22,7 @@ export const todoRoutes = {
     workspacesStore: routes.workspacesStore || '/todos/workspaces',
     projectsStore: routes.projectsStore || '/todos/projects',
     listsStore: routes.listsStore || '/todos/lists',
+    listsReorder: routes.listsReorder || '/todos/lists/reorder',
     tagsStore: routes.tagsStore || '/todos/tags',
     todosStore: routes.todosStore || '/todos',
     cardsReorder: routes.cardsReorder || '/todos/cards/reorder',

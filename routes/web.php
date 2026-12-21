@@ -2,6 +2,7 @@
 
 use App\Features\Todos\Board\ShowTodoBoardController;
 use App\Features\Todos\Items\TodoItemController;
+use App\Features\Todos\Lists\ReorderTodoListsController;
 use App\Features\Todos\Lists\TodoListController;
 use App\Features\Todos\Projects\TodoProjectController;
 use App\Features\Todos\Tags\TodoTagController;
@@ -52,6 +53,7 @@ Route::middleware(['auth', 'sso.token.active'])->group(function () {
     // Advanced Linear-Style To-Do (Vertical Slices)
     Route::get('/todos', ShowTodoBoardController::class)->name('todos.index');
     Route::post('/todos/lists', [TodoListController::class, 'store'])->name('todos.lists.store');
+    Route::put('/todos/lists/reorder', ReorderTodoListsController::class)->name('todos.lists.reorder');
     Route::put('/todos/lists/{todoList}', [TodoListController::class, 'update'])->name('todos.lists.update');
     Route::put('/todos/lists/{todoList}/cards/reorder', ReorderTodoCardsController::class)->name('todos.lists.reorder');
     Route::delete('/todos/lists/{todoList}', [TodoListController::class, 'destroy'])->name('todos.lists.destroy');

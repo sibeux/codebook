@@ -56,6 +56,10 @@ function buildBoardColumnElement({ id, name, color }) {
 
     const header = document.createElement('header');
     header.className = 'board-column-header';
+    header.draggable = true;
+    header.setAttribute('ondragstart', `startTodoListDrag(event, ${id})`);
+    header.setAttribute('ondragend', 'endTodoListDrag(event)');
+    header.title = 'Drag to reorder list';
 
     const dot = document.createElement('span');
     dot.className = 'board-column-dot';
@@ -127,6 +131,13 @@ function hydrateBoardColumnElement(column, list) {
     const id = list.id;
     column.dataset.listId = String(id);
     column.setAttribute('ondrop', `dropTodoCard(event, ${id})`);
+
+    const header = column.querySelector('.board-column-header');
+    if (header) {
+        header.draggable = true;
+        header.setAttribute('ondragstart', `startTodoListDrag(event, ${id})`);
+        header.setAttribute('ondragend', 'endTodoListDrag(event)');
+    }
 
     const title = column.querySelector('.board-column-title');
     if (title) {
