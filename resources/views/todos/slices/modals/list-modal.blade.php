@@ -2,6 +2,7 @@
 <div id="modal-list" class="todo-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="list-modal-title">
     <div class="todo-modal" style="max-width:360px;">
         <h3 class="todo-modal-title" id="list-modal-title">Add a list</h3>
+        <input type="hidden" id="list-id-input" value="">
         <div class="form-group">
             <label class="form-label" for="list-name-input">List name</label>
             <input type="text" id="list-name-input" class="form-input" maxlength="80" placeholder="e.g. Review, Backlog">
@@ -27,7 +28,7 @@
         </div>
         <div class="modal-footer">
             <button class="icon-btn" onclick="closeModals()">Cancel</button>
-            <button class="primary-btn" onclick="submitNewList()">Create list</button>
+            <button class="primary-btn" id="list-submit-button" onclick="submitNewList()">Create list</button>
         </div>
     </div>
 </div>

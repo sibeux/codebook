@@ -2,7 +2,7 @@ import { hasPendingConfirm, initInitialTodoLoading, resolveTodoAction, showToast
 import { allowTodoDrop, allowTodoListDrop, dropTodoCard, dropTodoList, endTodoDrag, endTodoListDrag, leaveTodoDrop, leaveTodoListDrop, registerSyncPinnedHook, startTodoDrag, startTodoListDrag } from './board-dnd.js';
 import { handleTodoColorPlaneKeydown, moveTodoColorPick, startTodoColorPick, updateTodoColorHue, updateTodoCustomColor } from './color-picker.js';
 import { cancelThreadNoteEdit, copyToClipboard, deleteItem, editThreadNote, handleNewThreadKeydown, handleThreadNoteKeydown, initCommentEvents, openNewCommandModal, postThreadNote, saveThreadNote, submitNewCommand } from './items.js';
-import { deleteTodoList, editTodoListName, handleTodoListNameKeydown, openNewListModal, saveTodoListName, submitNewList } from './lists.js';
+import { applyBoardColumnColors, deleteTodoList, editTodoListName, handleTodoListNameKeydown, openEditListModal, openNewListModal, saveTodoListName, submitNewList } from './lists.js';
 import { applyTodoCardSort, closeTodoListMenus, closeTodoProjectMenus, closeTodoSortMenu, loadTodoCardSort, setTodoCardSort, toggleTodoListMenu, toggleTodoProjectMenu, toggleTodoSortMenu } from './menus.js';
 import { closeTaskPriorityPopup, initPriorityPopup, openTaskPriorityPopup, selectTaskPriority } from './priority-popup.js';
 import { deleteTodoProject, openEditProjectModal, openNewProjectModal, submitNewProject } from './projects.js';
@@ -36,6 +36,7 @@ Object.assign(window, {
     submitNewProject,
     deleteTodoProject,
     openNewListModal,
+    openEditListModal,
     submitNewList,
     openManageTagsModal,
     closeTagModalIfReturning,
@@ -97,6 +98,7 @@ registerAfterShellRefresh((nextShell) => {
     bindTodoDescEditor();
     formatThreadEntryTimes(nextShell);
     formatTodoTimestampDetails(nextShell);
+    applyBoardColumnColors(nextShell);
 });
 
 // Initialize page features
@@ -108,6 +110,7 @@ bindTodoTitleEditor();
 bindTodoDescEditor();
 formatThreadEntryTimes();
 formatTodoTimestampDetails();
+applyBoardColumnColors();
 todoState.todoCardSort = loadTodoCardSort();
 applyTodoCardSort();
 restoreNewTodoDraft();

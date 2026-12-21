@@ -49,12 +49,19 @@ class TodoListController extends Controller
         );
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:80'],
+            'name' => ['sometimes', 'required', 'string', 'max:80'],
+            'color' => ['sometimes', 'required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
+
+        if (empty($validated)) {
+            return response()->json([
+                'message' => 'Provide a list name or color to update.',
+            ], 422);
+        }
 
         $todoList->update($validated);
 
-        return response()->json(['success' => true, 'list' => $todoList]);
+        return response()->json(['success' => true, 'list' => $todoList->fresh()]);
     }
 
     public function destroy(Request $request, TodoList $todoList): JsonResponse

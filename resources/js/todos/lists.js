@@ -48,6 +48,7 @@ function buildBoardColumnElement({ id, name, color }) {
     const section = document.createElement('section');
     section.className = 'board-column';
     section.dataset.listId = String(id);
+    section.dataset.color = color;
     section.dataset.status = '';
     section.setAttribute('ondragover', 'allowTodoDrop(event)');
     section.setAttribute('ondragleave', 'leaveTodoDrop(event)');
@@ -61,9 +62,13 @@ function buildBoardColumnElement({ id, name, color }) {
     header.setAttribute('ondragend', 'endTodoListDrag(event)');
     header.title = 'Drag to reorder list';
 
-    const dot = document.createElement('span');
+    const dot = document.createElement('button');
     dot.className = 'board-column-dot';
+    dot.type = 'button';
     dot.style.background = color;
+    dot.setAttribute('aria-label', `Change color for ${name} list`);
+    dot.title = 'Change list color';
+    dot.setAttribute('onclick', `openEditListModal(${id})`);
 
     const title = document.createElement('span');
     title.className = 'board-column-title';
@@ -104,7 +109,8 @@ function buildBoardColumnElement({ id, name, color }) {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg>
         </button>
         <div class="board-list-menu" role="menu" hidden>
-            <button class="board-list-menu-item" type="button" role="menuitem" onclick="deleteTodoList(${id})">Delete list</button>
+            <button class="board-list-menu-item" type="button" role="menuitem" data-action="edit-list" onclick="openEditListModal(${id})">Edit list / color</button>
+            <button class="board-list-menu-item danger" type="button" role="menuitem" data-action="delete-list" onclick="deleteTodoList(${id})">Delete list</button>
         </div>`;
     menuWrap.querySelector('.board-list-menu-toggle').setAttribute('aria-label', `More options for ${name} list`);
     menuWrap.querySelector('.board-list-menu').setAttribute('aria-label', `List options for ${name}`);
@@ -130,6 +136,9 @@ function hydrateBoardColumnElement(column, list) {
 
     const id = list.id;
     column.dataset.listId = String(id);
+    if (list.color) {
+        column.dataset.color = list.color;
+    }
     column.setAttribute('ondrop', `dropTodoCard(event, ${id})`);
 
     const header = column.querySelector('.board-column-header');
@@ -137,6 +146,15 @@ function hydrateBoardColumnElement(column, list) {
         header.draggable = true;
         header.setAttribute('ondragstart', `startTodoListDrag(event, ${id})`);
         header.setAttribute('ondragend', 'endTodoListDrag(event)');
+    }
+
+    const dot = column.querySelector('.board-column-dot');
+    if (dot) {
+        if (list.color) {
+            dot.style.background = list.color;
+        }
+        dot.setAttribute('aria-label', `Change color for ${list.name} list`);
+        dot.setAttribute('onclick', `openEditListModal(${id})`);
     }
 
     const title = column.querySelector('.board-column-title');
@@ -159,20 +177,100 @@ function hydrateBoardColumnElement(column, list) {
         addBtn.setAttribute('onclick', `openNewTaskModal(${id})`);
     }
 
-    const deleteBtn = column.querySelector('.board-list-menu-item');
+    const editBtn = column.querySelector('.board-list-menu-item[data-action="edit-list"]');
+    if (editBtn) {
+        editBtn.setAttribute('onclick', `openEditListModal(${id})`);
+    }
+
+    const deleteBtn = column.querySelector('.board-list-menu-item.danger');
     if (deleteBtn) {
         deleteBtn.setAttribute('onclick', `deleteTodoList(${id})`);
     }
 }
 
+function applyListMetaToColumn(column, name, color) {
+    if (!column) {
+        return;
+    }
+
+    column.dataset.color = color;
+    column.setAttribute('aria-label', `${name} list`);
+
+    const dot = column.querySelector('.board-column-dot');
+    if (dot) {
+        dot.style.background = color;
+        dot.setAttribute('aria-label', `Change color for ${name} list`);
+    }
+
+    const title = column.querySelector('.board-column-title');
+    if (title) {
+        title.textContent = name;
+        title.setAttribute('aria-label', `Edit ${name} list name`);
+    }
+
+    const input = column.querySelector('.board-column-title-input');
+    if (input) {
+        input.value = name;
+    }
+
+    const listId = column.dataset.listId;
+    if (listId) {
+        updateListOptionInSelects(listId, listId, name);
+    }
+}
+
 export function openNewListModal() {
+    const idInput = document.getElementById('list-id-input');
+    if (idInput) {
+        idInput.value = '';
+    }
+    const modalTitle = document.getElementById('list-modal-title');
+    if (modalTitle) {
+        modalTitle.textContent = 'Add a list';
+    }
+    const submitBtn = document.getElementById('list-submit-button');
+    if (submitBtn) {
+        submitBtn.textContent = 'Create list';
+    }
     document.getElementById('list-name-input').value = '';
     syncTodoColorPicker('list', '#6366f1');
     document.getElementById('modal-list').style.display = 'flex';
     document.getElementById('list-name-input').focus();
 }
 
+export function openEditListModal(todoListId) {
+    closeTodoListMenus(true);
+    const column = document.querySelector(`.board-column[data-list-id="${todoListId}"]`);
+    if (!column) {
+        return;
+    }
+
+    const name = column.querySelector('.board-column-title')?.textContent?.trim() || '';
+    const color = column.dataset.color || '#6366f1';
+
+    const idInput = document.getElementById('list-id-input');
+    if (idInput) {
+        idInput.value = String(todoListId);
+    }
+    const modalTitle = document.getElementById('list-modal-title');
+    if (modalTitle) {
+        modalTitle.textContent = 'Edit list';
+    }
+    const submitBtn = document.getElementById('list-submit-button');
+    if (submitBtn) {
+        submitBtn.textContent = 'Save changes';
+    }
+    document.getElementById('list-name-input').value = name;
+    syncTodoColorPicker('list', color);
+    document.getElementById('modal-list').style.display = 'flex';
+    const nameInput = document.getElementById('list-name-input');
+    nameInput.focus();
+    nameInput.select();
+}
+
 export async function submitNewList() {
+    const listIdValue = document.getElementById('list-id-input')?.value?.trim() || '';
+    const isEditing = listIdValue !== '';
     const name = document.getElementById('list-name-input').value.trim();
     const customColorInput = document.getElementById('list-color-custom');
     if (!/^#[0-9a-f]{6}$/i.test(customColorInput.value.trim())) {
@@ -190,6 +288,33 @@ export async function submitNewList() {
     }
 
     closeModals();
+
+    if (isEditing) {
+        const listId = Number(listIdValue);
+        const column = document.querySelector(`.board-column[data-list-id="${listId}"]`);
+        const previousName = column?.querySelector('.board-column-title')?.textContent?.trim() || name;
+        const previousColor = column?.dataset.color || '#6366f1';
+
+        applyListMetaToColumn(column, name, color);
+
+        try {
+            const response = await todoRequest(`/todos/lists/${listId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+                body: JSON.stringify({ name, color }),
+            }, { showProgress: false });
+            const payload = await response.json();
+
+            if (column && payload?.list) {
+                applyListMetaToColumn(column, payload.list.name, payload.list.color);
+            }
+        } catch (error) {
+            applyListMetaToColumn(column, previousName, previousColor);
+            showToast(error.message || 'Perubahan list tidak dapat disimpan.');
+        }
+
+        return;
+    }
 
     const boardContainer = document.getElementById('task-list-container');
     optimisticListSequence += 1;
@@ -359,8 +484,17 @@ export async function deleteTodoList(todoListId) {
     }
 }
 
+export function applyBoardColumnColors(root = document) {
+    root.querySelectorAll('.board-column[data-color]').forEach((column) => {
+        const dot = column.querySelector('.board-column-dot');
+        if (dot && column.dataset.color) {
+            dot.style.background = column.dataset.color;
+        }
+    });
+}
+
 export function updateTodoListDeleteState(column) {
-    const deleteButton = column?.querySelector('.board-list-menu-item');
+    const deleteButton = column?.querySelector('.board-list-menu-item.danger');
 
     if (!deleteButton) {
         return;
